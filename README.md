@@ -25,7 +25,7 @@ Without a Supabase project configured, the preview stores its catalogue, customi
 
 - Arabic / English switch and RTL / LTR layout.
 - Shop product search, category filters, sorting, cart quantities, wishlist, coupon display and order history.
-- Cash-on-delivery order placement. When Supabase is connected, order prices and stock are recalculated/locked transactionally on the server; cart data is not trusted. No card payment is faked.
+- Venue-collection order placement with cash payment at collection. When Supabase is connected, order prices and stock are recalculated/locked transactionally on the server; cart data is not trusted. No card payment is faked.
 - F&B menu, food ordering, coupon redemption, playground session selection and capacity-checked booking requests.
 - Birthday-party enquiry flow; party requests remain unpaid until staff confirms arrangements.
 - Customer email/password sign-up/sign-in with Supabase Auth, session refresh, and authenticated order/booking history.
@@ -75,9 +75,9 @@ Admin logo upload is configured. Full media-gallery management, staff invitation
 
 ## Payment and launch safety
 
-Online Mada, Visa/Mastercard, Apple Pay and STC Pay are **not connected**. Only cash-on-delivery/venue payment is enabled; no successful card payment is simulated. Before accepting online money, integrate a Saudi-approved acquirer using server-created checkout sessions, signed webhooks and provider sandbox credentials, then verify the merchant account/payment-method approvals. Never store card number/CVV. Add refund workflows only through verified provider APIs/webhooks.
+Online Mada, Visa/Mastercard, Apple Pay and STC Pay are **not connected**. Only cash payment at venue collection is enabled; no successful card payment is simulated. Before accepting online money, integrate a Saudi-approved acquirer using server-created checkout sessions, signed webhooks and provider sandbox credentials, then verify the merchant account/payment-method approvals. Never store card number/CVV. Add refund workflows only through verified provider APIs/webhooks.
 
-Also complete legal/privacy review, delivery/tax rules, signed invoices, monitoring/backups, rate limiting, malware/image validation, production CSP, SEO metadata/domain sitemap, performance testing and a security review before launch. This repository has not been connected to a live Supabase project or payment gateway because those credentials and merchant approvals were not supplied.
+Also complete legal/privacy review, collection/tax rules, signed invoices, monitoring/backups, rate limiting, malware/image validation, production CSP, SEO metadata/domain sitemap, performance testing and a security review before launch. This repository has not been connected to a live Supabase project or payment gateway because those credentials and merchant approvals were not supplied.
 
 ## Verification performed here
 
