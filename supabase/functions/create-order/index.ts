@@ -13,11 +13,10 @@ Deno.serve(async (req) => {
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!url || !serviceKey) return json({ error: "Order service is not configured" }, 503);
     const payload = await req.json();
-    const { guest_name, guest_phone, guest_email, delivery_address, items, idempotency_key } = payload;
+    const { guest_name, guest_phone, guest_email, items, idempotency_key } = payload;
     if (typeof guest_name !== "string" || guest_name.trim().length < 2 || guest_name.length > 120) return json({ error: "A valid name is required" }, 400);
     if (typeof guest_phone !== "string" || guest_phone.trim().length < 7 || guest_phone.length > 30) return json({ error: "A valid phone number is required" }, 400);
     if (guest_email && (typeof guest_email !== "string" || guest_email.length > 254)) return json({ error: "Invalid email" }, 400);
-    if (!delivery_address || typeof delivery_address !== "object" || JSON.stringify(delivery_address).length > 2000) return json({ error: "A delivery address is required" }, 400);
     if (!Array.isArray(items) || items.length < 1 || items.length > 30) return json({ error: "Cart must contain 1–30 items" }, 400);
     const cleanItems = items.map((item: Record<string, unknown>) => ({
       product_id: item.product_id ? String(item.product_id) : null,
@@ -41,7 +40,7 @@ Deno.serve(async (req) => {
       p_guest_name: guest_name.trim(),
       p_guest_phone: guest_phone.trim(),
       p_guest_email: guest_email?.trim() || null,
-      p_delivery_address: delivery_address,
+      p_delivery_address: { fulfillment: "collection" },
       p_items: cleanItems,
       p_coupon_code: typeof payload.coupon_code === "string" ? payload.coupon_code.slice(0, 64) : null,
       p_idempotency_key: typeof idempotency_key === "string" ? idempotency_key.slice(0, 100) : null,
