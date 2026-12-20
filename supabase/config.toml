@@ -1,0 +1,13 @@
+project_id = "fun-place"
+
+[functions.create-order]
+verify_jwt = false
+
+[functions.create-booking]
+verify_jwt = false
+
+[functions.party-enquiry]
+verify_jwt = false
+
+[functions.verify-booking]
+verify_jwt = false
