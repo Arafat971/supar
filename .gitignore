@@ -4,3 +4,7 @@ node_modules
 .env.*
 !.env.example
 .DS_Store
+vpn-android/.gradle/
+vpn-android/app/build/
+vpn-android/local.properties
+vpn-android/.idea/
