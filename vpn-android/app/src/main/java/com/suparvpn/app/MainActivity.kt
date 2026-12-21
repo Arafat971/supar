@@ -45,10 +45,18 @@ class MainActivity : Activity() {
         private const val COLOR_GREY = 0xFF6B7280.toInt()
         private const val COLOR_RED = 0xFFDC2626.toInt()
         private const val COLOR_LINE = 0xFFBBF7D0.toInt()
+
+        private val DNS_OPTIONS = listOf(
+            "Default DNS (1.1.1.1)" to "1.1.1.1",
+            "Google DNS (8.8.8.8)" to "8.8.8.8",
+            "Quad9 DNS (9.9.9.9)" to "9.9.9.9",
+            "Cloudflare Secondary (1.0.0.1)" to "1.0.0.1"
+        )
     }
 
     private data class ServerProfile(
-        var name: String, var ip: String, var port: Int, var user: String, var pass: String
+        var name: String, var ip: String, var port: Int, var user: String, var pass: String,
+        var location: String = "Saudi Arabia", var dns: String = "1.1.1.1"
     )
 
     private lateinit var upText: TextView
@@ -57,17 +65,22 @@ class MainActivity : Activity() {
     private lateinit var infoText: TextView
     private lateinit var accountText: TextView
     private lateinit var startButton: Button
-    private lateinit var serverSpinner: Spinner
-    private lateinit var networkText: TextView
-    private lateinit var dnsCheck: CheckBox
+    private lateinit var locationSpinner: Spinner
+    private lateinit var locationRandomText: TextView
+    private lateinit var networkSpinner: Spinner
+    private lateinit var dnsSpinner: Spinner
     private lateinit var ipInput: EditText
     private lateinit var portInput: EditText
     private lateinit var userInput: EditText
     private lateinit var passInput: EditText
+    private lateinit var locationInput: EditText
     private lateinit var errorText: TextView
 
     private var profiles: MutableList<ServerProfile> = mutableListOf()
-    private var lastProfilePos = 0
+    private var lastLocationPos = 0
+    private var lastNetworkPos = -1
+    private var networkProfiles: List<ServerProfile> = listOf()
+    private var locationNames: List<String> = listOf("Auto Select Server")
 
     private val handler = Handler(Looper.getMainLooper())
     private val updater = object : Runnable {
@@ -81,7 +94,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         profiles = loadProfiles()
         setContentView(buildUi())
-        buildServerSpinner()
+        buildSpinners()
         loadSavedValues()
         refresh()
         handler.post(updater)
@@ -233,40 +246,72 @@ class MainActivity : Activity() {
         root.addView(startButton, startParams)
 
         root.addView(sectionLabel("LOCATION"))
-        serverSpinner = Spinner(this).apply {
-            setPadding(dp(10), dp(8), dp(10), dp(8))
+
+        val locationRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(10), dp(6), dp(10), dp(6))
             background = roundedBg(COLOR_CARD, 14, COLOR_GREEN, 2)
+        }
+        val locIcon = ImageView(this).apply { setImageResource(R.drawable.ic_location) }
+        locationRow.addView(locIcon, LinearLayout.LayoutParams(dp(30), dp(30)))
+        locationSpinner = Spinner(this).apply {
             onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                 override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
-                    if (position == lastProfilePos) return
-                    lastProfilePos = position
-                    applyProfile(position)
+                    if (position == lastLocationPos) return
+                    lastLocationPos = position
+                    buildNetworkForLocation(position)
                 }
                 override fun onNothingSelected(parent: AdapterView<*>) {}
             }
         }
-        root.addView(serverSpinner, fieldParams(4))
+        locationRow.addView(
+            locationSpinner,
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        )
+        locationRandomText = TextView(this).apply {
+            text = "Random"
+            textSize = 13f
+            setTextColor(COLOR_GREEN)
+            setTypeface(typeface, Typeface.BOLD)
+        }
+        locationRow.addView(locationRandomText)
+        root.addView(locationRow, fieldParams(4))
 
-        val networkLabel = sectionLabel("NETWORK")
-        val networkLabelParams = fieldParams(14)
-        root.addView(networkLabel, networkLabelParams)
+        root.addView(sectionLabel("NETWORK"), fieldParams(14))
 
-        networkText = TextView(this).apply {
-            textSize = 15f
-            setTextColor(Color.rgb(17, 24, 39))
-            setPadding(dp(14), dp(12), dp(14), dp(12))
+        val networkRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(10), dp(6), dp(10), dp(6))
             background = roundedBg(COLOR_CARD, 14, COLOR_GREEN, 2)
-            maxLines = 2
         }
-        root.addView(networkText, fieldParams(4))
+        val netIcon = ImageView(this).apply { setImageResource(R.drawable.ic_globe) }
+        networkRow.addView(netIcon, LinearLayout.LayoutParams(dp(30), dp(30)))
+        networkSpinner = Spinner(this).apply {
+            onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
+                    if (position == lastNetworkPos) return
+                    lastNetworkPos = position
+                    val prof = networkProfiles.getOrNull(position) ?: return
+                    applyProfile(prof)
+                }
+                override fun onNothingSelected(parent: AdapterView<*>) {}
+            }
+        }
+        networkRow.addView(
+            networkSpinner,
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        )
+        root.addView(networkRow, fieldParams(4))
 
-        dnsCheck = CheckBox(this).apply {
-            text = "DNS (Default 1.1.1.1)"
-            textSize = 15f
-            setTextColor(Color.rgb(17, 24, 39))
-            isChecked = true
+        root.addView(sectionLabel("DNS"), fieldParams(14))
+
+        dnsSpinner = Spinner(this).apply {
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            background = roundedBg(COLOR_CARD, 14, COLOR_GREEN, 2)
         }
-        root.addView(dnsCheck, fieldParams(6))
+        root.addView(dnsSpinner, fieldParams(4))
 
         val settingsTitle = TextView(this).apply {
             text = "SERVER SETTINGS"
@@ -294,6 +339,10 @@ class MainActivity : Activity() {
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         )
         root.addView(passInput, fieldParams(10))
+
+        locationInput = EditText(this)
+        styleInput(locationInput, "Location (যেমন: Saudi Arabia)", InputType.TYPE_CLASS_TEXT)
+        root.addView(locationInput, fieldParams(10))
 
         val saveButton = Button(this).apply {
             text = "এই Server সেভ করো"
@@ -352,7 +401,9 @@ class MainActivity : Activity() {
                     ip = prefs.getString("p${i}_ip", "") ?: "",
                     port = prefs.getInt("p${i}_port", 51820),
                     user = prefs.getString("p${i}_user", "") ?: "",
-                    pass = prefs.getString("p${i}_pass", "") ?: ""
+                    pass = prefs.getString("p${i}_pass", "") ?: "",
+                    location = prefs.getString("p${i}_loc", "Saudi Arabia") ?: "Saudi Arabia",
+                    dns = prefs.getString("p${i}_dns", "1.1.1.1") ?: "1.1.1.1"
                 )
             )
         }
@@ -363,7 +414,9 @@ class MainActivity : Activity() {
                     ip = prefs.getString(KEY_IP, "") ?: "",
                     port = prefs.getInt(KEY_PORT, 51820),
                     user = prefs.getString(KEY_USER, "") ?: "",
-                    pass = prefs.getString(KEY_PASS, "") ?: ""
+                    pass = prefs.getString(KEY_PASS, "") ?: "",
+                    location = "Saudi Arabia",
+                    dns = "1.1.1.1"
                 )
             )
         }
@@ -373,35 +426,65 @@ class MainActivity : Activity() {
     private fun persistProfiles() {
         val editor = getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
         editor.putInt(KEY_COUNT, profiles.size)
-        profiles.forEachIndexed { i, p ->
-            editor.putString("p${i}_name", p.name)
-            editor.putString("p${i}_ip", p.ip)
-            editor.putInt("p${i}_port", p.port)
-            editor.putString("p${i}_user", p.user)
-            editor.putString("p${i}_pass", p.pass)
+        profiles.forEachIndexed { i, prof ->
+            editor.putString("p${i}_name", prof.name)
+            editor.putString("p${i}_ip", prof.ip)
+            editor.putInt("p${i}_port", prof.port)
+            editor.putString("p${i}_user", prof.user)
+            editor.putString("p${i}_pass", prof.pass)
+            editor.putString("p${i}_loc", prof.location)
+            editor.putString("p${i}_dns", prof.dns)
         }
         editor.apply()
     }
 
-    private fun buildServerSpinner() {
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, profiles.map { it.name })
+    private fun buildSpinners() {
+        buildLocationSpinner()
+        val dnsAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, DNS_OPTIONS.map { it.first })
+        dnsAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        dnsSpinner.adapter = dnsAdapter
+        buildNetworkForLocation(0)
+    }
+
+    private fun buildLocationSpinner() {
+        val distinct = profiles.map { it.location.trim() }.filter { it.isNotEmpty() }.distinct()
+        locationNames = listOf("Auto Select Server") + distinct
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, locationNames)
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        serverSpinner.adapter = adapter
-        updateNetworkText()
+        locationSpinner.adapter = adapter
     }
 
-    private fun updateNetworkText() {
-        val p = profiles.getOrNull(serverSpinner.selectedItemPosition) ?: profiles.firstOrNull() ?: return
-        networkText.text = if (p.ip.isBlank()) p.name else "${p.name} — ${p.ip}:${p.port}"
+    private fun buildNetworkForLocation(locPos: Int) {
+        val loc = locationNames.getOrNull(locPos) ?: "Auto Select Server"
+        locationRandomText.text = if (locPos == 0) "Random" else ""
+        val filtered = if (locPos == 0 || loc == "Auto Select Server") {
+            profiles.toList()
+        } else {
+            profiles.filter { it.location.equals(loc, ignoreCase = true) }
+        }
+        networkProfiles = filtered
+        val names = filtered.map { prof ->
+            if (prof.ip.isBlank()) prof.name else "${prof.name} — ${prof.ip}:${prof.port}"
+        }
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, names)
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        networkSpinner.adapter = adapter
+        lastNetworkPos = -1
+        val first = filtered.firstOrNull()
+        if (first != null) {
+            applyProfile(first)
+            lastNetworkPos = 0
+        }
     }
 
-    private fun applyProfile(position: Int) {
-        val p = profiles.getOrNull(position) ?: return
-        ipInput.setText(p.ip)
-        portInput.setText(p.port.toString())
-        userInput.setText(p.user)
-        passInput.setText(p.pass)
-        updateNetworkText()
+    private fun applyProfile(prof: ServerProfile) {
+        ipInput.setText(prof.ip)
+        portInput.setText(prof.port.toString())
+        userInput.setText(prof.user)
+        passInput.setText(prof.pass)
+        locationInput.setText(prof.location)
+        val dnsIdx = DNS_OPTIONS.indexOfFirst { it.second == prof.dns }
+        if (dnsIdx >= 0) dnsSpinner.setSelection(dnsIdx)
     }
 
     private fun saveCurrentProfile() {
@@ -409,25 +492,33 @@ class MainActivity : Activity() {
         val port = portInput.text.toString().trim().toIntOrNull() ?: 51820
         val user = userInput.text.toString().trim()
         val pass = passInput.text.toString()
+        val location = locationInput.text.toString().trim().ifBlank { "Saudi Arabia" }
+        val dns = DNS_OPTIONS[dnsSpinner.selectedItemPosition.coerceIn(0, DNS_OPTIONS.lastIndex)].second
         if (ip.isEmpty()) {
             Toast.makeText(this, "আগে Server IP লেখো", Toast.LENGTH_LONG).show()
             return
         }
-        val existing = profiles.indexOfFirst { it.ip == ip && it.port == port }
-        val index: Int
+        val existing = profiles.indexOfFirst { it.ip == ip && it.port == port && it.user == user }
         if (existing >= 0) {
-            profiles[existing].user = user
             profiles[existing].pass = pass
-            index = existing
+            profiles[existing].location = location
+            profiles[existing].dns = dns
         } else {
-            profiles.add(ServerProfile("Server ${profiles.size}", ip, port, user, pass))
-            index = profiles.lastIndex
+            profiles.add(ServerProfile(location, ip, port, user, pass, location, dns))
         }
         persistProfiles()
-        buildServerSpinner()
-        serverSpinner.setSelection(index)
-        lastProfilePos = index
-        updateNetworkText()
+
+        buildLocationSpinner()
+        val locIdx = locationNames.indexOf(location).coerceAtLeast(0)
+        lastLocationPos = locIdx
+        locationSpinner.setSelection(locIdx)
+        buildNetworkForLocation(locIdx)
+        val netIdx = networkProfiles.indexOfFirst { it.ip == ip && it.port == port && it.user == user }
+        if (netIdx > 0) {
+            lastNetworkPos = netIdx
+            networkSpinner.setSelection(netIdx)
+            applyProfile(networkProfiles[netIdx])
+        }
         Toast.makeText(this, "Server সেভ হয়েছে", Toast.LENGTH_SHORT).show()
     }
 
@@ -547,7 +638,7 @@ class MainActivity : Activity() {
             putExtra(SuparVpnService.EXTRA_SERVER_PORT, port)
             putExtra(SuparVpnService.EXTRA_USERNAME, user)
             putExtra(SuparVpnService.EXTRA_PASSPHRASE, pass)
-            putExtra(SuparVpnService.EXTRA_DNS, if (dnsCheck.isChecked) "1.1.1.1" else "8.8.8.8")
+            putExtra(SuparVpnService.EXTRA_DNS, DNS_OPTIONS[dnsSpinner.selectedItemPosition.coerceIn(0, DNS_OPTIONS.lastIndex)].second)
         }
         startService(intent)
         Toast.makeText(this, "Supar VPN চালু হচ্ছে…", Toast.LENGTH_SHORT).show()

@@ -159,3 +159,10 @@ GitHub Actions দিয়ে APK অটোমেটিক বানানো �
 4. নিচের মেনু: **UPDATES** (সার্ভার version চেক), **ADMIN** (panel খোলা), **TOOLS** (সার্ভার তথ্য), **EXIT**
 
 টেস্ট: `vpn-server/test_local.py` চালালে লগইন, ভুল পাসওয়ার্ড, disable, admin — সব পরীক্ষা হয়ে যায়।
+
+### v2.1: LOCATION + NETWORK + DNS
+
+- **LOCATION:** "Auto Select Server" (Random) অথবা নির্দিষ্ট জায়গা (যেমন Saudi Arabia) বেছে নাও।
+- **NETWORK:** সেই LOCATION-এর সেভ করা সার্ভারগুলোর লিস্ট — একটা বেছে নিলে IP/Port/Username/Password/DNS অটো-ফিল হয়ে যায়।
+- **DNS:** Default (1.1.1.1), Google (8.8.8.8), Quad9 (9.9.9.9), Cloudflare (1.0.0.1) — পছন্দেরটা বেছে নাও, প্রতিটা সার্ভারের সাথে সেভ থাকে।
+- নতুন সার্ভার সেভ করতে: IP/Port/Username/Password/**Location** ভরে "এই Server সেভ করো" চাপো।
