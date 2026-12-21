@@ -2,6 +2,12 @@ name: Build Supar VPN APK
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag (creates a GitHub Release with a direct APK download link)"
+        required: true
+        default: "v2.1"
+        type: string
   push:
     paths:
       - "vpn-android/**"
@@ -10,6 +16,8 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4
@@ -41,3 +49,19 @@ jobs:
           name: supar-vpn-apk
           path: vpn-android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      - name: Prepare release APK file name
+        if: github.event_name == 'workflow_dispatch'
+        run: cp vpn-android/app/build/outputs/apk/debug/app-debug.apk "supar-vpn-${{ inputs.release_tag }}.apk"
+
+      - name: Publish direct APK download (GitHub Release)
+        if: github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag }}
+          name: Supar VPN ${{ inputs.release_tag }}
+          body: |
+            Supar Tunnel VPN for Android (Saudi Arabia friendly build).
+            1. Download the APK file below and install it on your phone.
+            2. In the app enter Server IP, Port 51820, Username and Password, then tap START.
+          files: supar-vpn-${{ inputs.release_tag }}.apk
