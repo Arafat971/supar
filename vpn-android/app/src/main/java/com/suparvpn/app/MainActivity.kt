@@ -80,6 +80,7 @@ class MainActivity : Activity() {
     private var lastLocationPos = 0
     private var lastNetworkPos = -1
     private var networkProfiles: List<ServerProfile> = listOf()
+    private var selectedProfile: ServerProfile? = null
     private var locationNames: List<String> = listOf("Auto Select Server")
 
     private val handler = Handler(Looper.getMainLooper())
@@ -93,6 +94,9 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         profiles = loadProfiles()
+        if (getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_COUNT, 0) == 0) {
+            persistProfiles() // first run: auto-save the preset servers
+        }
         setContentView(buildUi())
         buildSpinners()
         loadSavedValues()
@@ -408,9 +412,11 @@ class MainActivity : Activity() {
             )
         }
         if (list.isEmpty()) {
+            // Auto-added presets on first run. The Saudi Arabia entry reuses any
+            // values saved by older versions; just type your VPS IP once and Save.
             list.add(
                 ServerProfile(
-                    name = "My Server",
+                    name = "Saudi Arabia",
                     ip = prefs.getString(KEY_IP, "") ?: "",
                     port = prefs.getInt(KEY_PORT, 51820),
                     user = prefs.getString(KEY_USER, "") ?: "",
@@ -419,6 +425,8 @@ class MainActivity : Activity() {
                     dns = "1.1.1.1"
                 )
             )
+            list.add(ServerProfile("UAE", "", 51820, "", "", "UAE", "1.1.1.1"))
+            list.add(ServerProfile("Bahrain", "", 51820, "", "", "Bahrain", "1.1.1.1"))
         }
         return list
     }
@@ -478,6 +486,7 @@ class MainActivity : Activity() {
     }
 
     private fun applyProfile(prof: ServerProfile) {
+        selectedProfile = prof
         ipInput.setText(prof.ip)
         portInput.setText(prof.port.toString())
         userInput.setText(prof.user)
@@ -498,11 +507,16 @@ class MainActivity : Activity() {
             Toast.makeText(this, "আগে Server IP লেখো", Toast.LENGTH_LONG).show()
             return
         }
-        val existing = profiles.indexOfFirst { it.ip == ip && it.port == port && it.user == user }
-        if (existing >= 0) {
-            profiles[existing].pass = pass
-            profiles[existing].location = location
-            profiles[existing].dns = dns
+        val target = selectedProfile?.takeIf { profiles.contains(it) }
+        if (target != null) {
+            val wasBlank = target.ip.isBlank()
+            target.ip = ip
+            target.port = port
+            target.user = user
+            target.pass = pass
+            target.location = location
+            target.dns = dns
+            if (wasBlank) target.name = location
         } else {
             profiles.add(ServerProfile(location, ip, port, user, pass, location, dns))
         }
