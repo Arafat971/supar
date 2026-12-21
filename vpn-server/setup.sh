@@ -29,6 +29,7 @@ iptables -t nat -C POSTROUTING -o "$IFACE" -j MASQUERADE 2>/dev/null \
 echo "==> Opening UDP port 51820 in the firewall (if active)…"
 if command -v ufw >/dev/null 2>&1 && ufw status | grep -q -i "^Status: active"; then
   ufw allow 51820/udp
+  ufw allow 8080/tcp
 fi
 
 cat <<'NEXT'

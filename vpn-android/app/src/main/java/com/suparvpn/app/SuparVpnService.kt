@@ -28,9 +28,11 @@ object VpnState {
 
 /**
  * Real IP tunnel: reads raw IP packets from the Android TUN interface,
- * encrypts each packet (AES-256-GCM) and sends it over UDP to the Supar VPN
- * server (vpn-server/server.py), which writes it to its own TUN interface on
- * a Linux VPS. Return traffic takes the reverse path.
+ * encrypts each packet with the logged-in user's key (AES-256-GCM) and sends
+ * it over UDP to the Supar VPN server (vpn-server/server.py), which writes it
+ * to its own TUN interface on a Linux VPS. Return traffic takes the reverse
+ * path. Every datagram carries a small username header so the server knows
+ * which user's key to use.
  *
  * IPv4 only for now: the TUN has a 0.0.0.0/0 route and no IPv6 route.
  */
@@ -41,6 +43,8 @@ class SuparVpnService : VpnService() {
         const val EXTRA_SERVER_IP = "server_ip"
         const val EXTRA_SERVER_PORT = "server_port"
         const val EXTRA_PASSPHRASE = "passphrase"
+        const val EXTRA_USERNAME = "username"
+        const val EXTRA_DNS = "dns_server"
     }
 
     private var tunFd: ParcelFileDescriptor? = null
@@ -62,20 +66,22 @@ class SuparVpnService : VpnService() {
         val serverIp = intent?.getStringExtra(EXTRA_SERVER_IP) ?: ""
         val serverPort = intent?.getIntExtra(EXTRA_SERVER_PORT, 51820) ?: 51820
         val passphrase = intent?.getStringExtra(EXTRA_PASSPHRASE) ?: ""
+        val username = intent?.getStringExtra(EXTRA_USERNAME) ?: ""
+        val dnsServer = intent?.getStringExtra(EXTRA_DNS) ?: "1.1.1.1"
 
-        if (serverIp.isBlank() || serverPort !in 1..65535 || passphrase.length < 6) {
-            VpnState.error = "Server IP অথবা password ঠিকমতো দেওয়া হয়নি"
+        if (serverIp.isBlank() || serverPort !in 1..65535 || username.isBlank() || passphrase.length < 6) {
+            VpnState.error = "Server IP, username অথবা password ঠিকমতো দেওয়া হয়নি"
             stopSelf()
             return START_NOT_STICKY
         }
 
         VpnState.reset()
-        Thread { runVpn(serverIp, serverPort, passphrase) }.start()
+        Thread { runVpn(serverIp, serverPort, username, passphrase, dnsServer) }.start()
         return START_NOT_STICKY
     }
 
-    private fun runVpn(serverIp: String, serverPort: Int, passphrase: String) {
-        val crypto = PacketCrypto(passphrase)
+    private fun runVpn(serverIp: String, serverPort: Int, username: String, passphrase: String, dnsServer: String) {
+        val crypto = PacketCrypto(username, passphrase)
         try {
             val address = InetAddress.getByName(serverIp)
             val udp = DatagramSocket()
@@ -92,7 +98,7 @@ class SuparVpnService : VpnService() {
                 .setMtu(1400)
                 .addAddress("10.8.0.2", 24)
                 .addRoute("0.0.0.0", 0)
-                .addDnsServer("1.1.1.1")
+                .addDnsServer(dnsServer)
                 .establish()
             if (fd == null) {
                 VpnState.error = "VPN চালু করা যায়নি — অন্য কোনো VPN চালু আছে কি?"
@@ -142,7 +148,7 @@ class SuparVpnService : VpnService() {
                     val packet = bytes.copyOfRange(0, totalLen)
                     acc.reset()
                     if (bytes.size > totalLen) acc.write(bytes, totalLen, bytes.size - totalLen)
-                    val encrypted = crypto.encrypt(packet)
+                    val encrypted = crypto.encryptFrame(packet)
                     udp.send(DatagramPacket(encrypted, encrypted.size))
                     VpnState.upBytes.addAndGet(packet.size.toLong())
                 }
@@ -160,7 +166,7 @@ class SuparVpnService : VpnService() {
             while (active) {
                 packet.length = buf.size
                 udp.receive(packet)
-                val plain = crypto.decrypt(packet.data.copyOf(packet.length)) ?: continue
+                val plain = crypto.decryptFrame(packet.data.copyOf(packet.length)) ?: continue
                 synchronized(output) {
                     output.write(plain)
                     output.flush()

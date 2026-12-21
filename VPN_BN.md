@@ -120,3 +120,42 @@ GitHub Actions দিয়ে APK অটোমেটিক বানানো �
 4. Zip খুলে ভেতরের `.apk` ফোনে ইনস্টল করো।
 
 এরপর অ্যাপে Server IP + Port 51820 + একই password দিয়ে **Connect** চাপলেই চলবে।
+
+---
+
+## v2.0: User Password Login + Admin Panel
+
+এখন প্রতিটি ইউজারের নিজস্ব **username + password** থাকে — সবার জন্য এক password নয়।
+
+### সার্ভারে (একবার, VPS-এ)
+
+নতুন `install.sh` চালালে দুটো password চাইবে:
+
+1. **Admin password** — প্যানেলে ঢোকার জন্য
+2. **প্রথম ইউজারের** username + password + কয়দিন চলবে (যেমন 30 দিন)
+
+এরপর সার্ভার systemd service হিসেবে চলবে (রিবুটেও অটো-স্টার্ট)।
+
+### Admin Panel
+
+ব্রাউজারে খোলো: `http://তোমার_সার্ভারের_IP:8080/admin.html`
+
+- Admin password দিয়ে Login করো
+- **Add/Update User:** username + password + মেয়াদ (দিন) দিয়ে সেভ করো
+- ইউজার লিস্ট থেকে **Enable / Disable / Delete** করতে পারবে
+- মেয়াদ শেষ বা Disable করা ইউজার লগইন করতে পারবে না
+
+কাস্টমারকে তার username + password দেবে।
+
+> ⚠️ Admin panel HTTP দিয়ে চলে — শক্তিশালী admin password ব্যবহার করো,
+> অপরিচিত নেটওয়ার্কে প্যানেল খুলো না, আর admin password কারো সাথে শেয়ার করো না।
+
+### ফোনের অ্যাপে (v2.0)
+
+1. Server IP, Port `51820`, **Username**, **Password** বসাও (Server সেভ করে রাখা যায়)
+2. **START** চাপলে আগে সার্ভারে লগইন হবে — password নেটওয়ার্কে পাঠানো হয় না,
+   শুধু নিরাপদ প্রমাণ (HMAC) যায়। ভুল password বা মেয়াদ শেষ হলে অ্যাপ জানিয়ে দেবে।
+3. লগইনের পর স্ক্রিনে **Account Expiry** তারিখ দেখাবে, তারপর Android VPN অনুমতি চাইবে।
+4. নিচের মেনু: **UPDATES** (সার্ভার version চেক), **ADMIN** (panel খোলা), **TOOLS** (সার্ভার তথ্য), **EXIT**
+
+টেস্ট: `vpn-server/test_local.py` চালালে লগইন, ভুল পাসওয়ার্ড, disable, admin — সব পরীক্ষা হয়ে যায়।
