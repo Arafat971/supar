@@ -24,9 +24,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Install Android SDK packages (API 34)
-        run: |
-          echo "y" | sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
-          sdkmanager --licenses <<<"y" || true
+        uses: android-actions/setup-android@v3
+        with:
+          log-level: info
+          packages: "platforms;android-34 build-tools;34.0.0"
 
       - name: Create Gradle wrapper and build debug APK
         working-directory: vpn-android
