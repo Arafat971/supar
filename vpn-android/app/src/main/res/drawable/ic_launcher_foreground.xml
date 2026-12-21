@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Supar VPN logo: green shield with a white bolt, tunnel-app style -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#16A34A"
+        android:pathData="M54,12 L86,22 V46 C86,68 72,86 54,96 C36,86 22,68 22,46 V22 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M63,28 L41,57 L53,57 L46,83 L70,51 L57,51 L69,28 Z" />
+</vector>

@@ -7,7 +7,7 @@
 
     <application
         android:allowBackup="false"
-        android:icon="@android:drawable/ic_lock_lock"
+        android:icon="@mipmap/ic_launcher"
         android:label="Supar VPN"
         android:theme="@android:style/Theme.Material.NoActionBar">
 
