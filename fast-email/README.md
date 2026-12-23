@@ -33,6 +33,7 @@ Mail.gw শুধু তাদের API দিয়ে বানানো app 
 ## ফাইল
 
 - `js/mail.js`: ঠিকানা বানানো, inbox আর ইমেইল পড়া
+- `js/gmail.js`: নিজের Gmail ঠিকানার ডট আর `+` দেওয়া রূপ বানানো
 - `js/safe-html.js`: ইমেইলের ক্ষতিকর কোড আর tracking ছবি আটকানো
 - `js/app.js`: পাতা, বাটন আর dialog
 - `js/i18n.js`, `js/content.js`: দুই ভাষার সব লেখা

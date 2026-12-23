@@ -35,7 +35,7 @@ async function http(url, options = {}, timeout = TIMEOUT_MS) {
   return res;
 }
 
-function randomInt(max) {
+export function randomInt(max) {
   const limit = Math.floor(0x100000000 / max) * max;
   const buf = new Uint32Array(1);
   do crypto.getRandomValues(buf);

@@ -21,6 +21,7 @@ import {
   state,
 } from './store.js';
 import { ARTICLES, PAGES } from './content.js';
+import { dotted, gmailName, tagged } from './gmail.js';
 import { buildMailDocument, escapeHtml as esc } from './safe-html.js';
 import { formatClock, formatFull, formatShort, t } from './i18n.js';
 import { icon } from './icons.js';
@@ -40,6 +41,7 @@ let creating = false;
 let createError = '';
 let mail = null; // { id, data, error, showImages }
 let form = null; // { name, domains, domain, error, busy }
+let gmail = null; // { text, error, made: [address, address] }
 let route = { page: 'home', arg: '' };
 
 const errorText = (err) => t(`err_${err?.code || 'server'}`);
@@ -50,6 +52,7 @@ const LOGO = `<svg viewBox="0 0 52 40" aria-hidden="true"><path class="fill" d="
 const MENU = [
   ['', 'home'],
   ['change', 'changeTitle'],
+  ['gmail', 'gmailTitle'],
   ['faq', 'faq'],
   ['privacy', 'privacy'],
   ['terms', 'terms'],
@@ -346,12 +349,55 @@ function renderForm() {
     </form>`;
 }
 
+const refusedHtml = () =>
+  `<a class="refused" href="#/gmail"><span>${t('refused')} <b>${t('refusedLink')}</b></span>${icon('next')}</a>`;
+
+function renderGmail() {
+  const holder = $('#gmail');
+  if (!holder || !gmail) return;
+  const rows = gmail.made.map(
+    (address, index) => `
+      <li><span><small>${t(index ? 'gmailTagged' : 'gmailDotted')}</small><b>${esc(address).replace('@', '<wbr>@')}</b></span>
+      <button class="pill pill-green" type="button" data-act="copy-gmail" data-index="${index}" aria-label="${t('copy')} ${esc(address)}">${icon('copy')}${t('copy')}</button></li>`,
+  );
+  holder.innerHTML = `
+    <form class="form" data-form="gmail" novalidate>
+      <h1 tabindex="-1">${t('gmailTitle')}</h1>
+      <p>${t('gmailText')}</p>
+      <label>${t('gmailYours')}
+        <input name="gmail" type="email" inputmode="email" value="${esc(gmail.text)}" placeholder="name@gmail.com" autocomplete="email" autocapitalize="none" spellcheck="false" ${gmail.error ? 'aria-invalid="true" aria-describedby="gmail-error"' : ''}>
+      </label>
+      ${gmail.error ? `<p class="bad" id="gmail-error" role="alert">${t('gmailError')}</p>` : ''}
+      ${rows.length ? `<ul class="made">${rows.join('')}</ul>` : ''}
+      <div class="buttons">
+        <button class="pill ${rows.length ? 'pill-line' : 'pill-green'}" type="submit">${icon(rows.length ? 'dice' : 'check')}${t(rows.length ? 'gmailAnother' : 'gmailMake')}</button>
+        ${rows.length ? `<a class="pill pill-line" href="https://mail.google.com/" target="_blank" rel="noopener noreferrer">${t('gmailOpen')}</a>` : ''}
+      </div>
+      <p>${t('gmailNote')}</p>
+    </form>`;
+}
+
+function submitGmail() {
+  gmail.text = $('[name="gmail"]', main).value.trim();
+  const name = gmailName(gmail.text);
+  gmail.error = !name;
+  gmail.made = name ? [dotted(name, [gmail.text, gmail.made[0] || '']), tagged(name)] : [];
+  if (name) {
+    state.gmail = gmail.text;
+    save();
+  }
+  renderGmail();
+  if (name) $('.made button', main).focus();
+  else $('[name="gmail"]', main).focus();
+}
+
 function renderMain() {
   const { page, arg } = route;
   let html = '';
   if (page === 'view') html += '<section class="panel" id="mail"></section>';
-  else if (page === 'change') html += '<section class="panel" id="change"></section>';
-  else if (page === 'home') html += inboxHtml() + pageHtml(PAGES.about[state.lang], { heading: 'h1' });
+  else if (page === 'change') html += `<section class="panel" id="change"></section>${refusedHtml()}`;
+  else if (page === 'gmail') html += '<section class="panel" id="gmail"></section>';
+  else if (page === 'home') html += refusedHtml() + inboxHtml() + pageHtml(PAGES.about[state.lang], { heading: 'h1' });
   else if (page === 'article') html += articleHtml(arg);
   else if (PAGES[page]) html += pageHtml(PAGES[page][state.lang], { stamp: page !== 'faq' });
   else html += pageHtml({ title: t('notFound'), body: `<p>${t('notFoundText')}</p>` });
@@ -359,6 +405,7 @@ function renderMain() {
   renderInbox();
   renderMail();
   renderForm();
+  renderGmail();
   document.querySelectorAll('.menu-list a').forEach((a) => {
     const current = a.getAttribute('href') === `#/${page === 'home' ? '' : page}`;
     a.toggleAttribute('aria-current', current);
@@ -413,6 +460,7 @@ function onRoute(event) {
   route = next;
   mail = null;
   form = null;
+  gmail = route.page === 'gmail' ? { text: state.gmail || '', error: false, made: [] } : null;
   if (route.page === 'view') {
     let id = '';
     try {
@@ -749,6 +797,7 @@ const ACTIONS = {
   },
   lang() {
     readForm();
+    if (gmail) gmail.text = $('[name="gmail"]', main).value.trim();
     state.lang = state.lang === 'bn' ? 'en' : 'bn';
     save();
     if (form) form.error = '';
@@ -761,6 +810,9 @@ const ACTIONS = {
   async copy() {
     const box = activeBox();
     if (box) toast((await copyText(box.address, $('#address'))) ? t('copied') : t('copyFailed'));
+  },
+  async 'copy-gmail'(button) {
+    toast((await copyText(gmail.made[button.dataset.index])) ? t('copied') : t('copyFailed'));
   },
   async 'copy-link'() {
     if (await copyText(shareUrl(activeBox()))) toast(t('linkCopied'));
@@ -878,7 +930,8 @@ document.addEventListener('focusin', (event) => {
 });
 document.addEventListener('submit', (event) => {
   event.preventDefault();
-  submitForm();
+  if (event.target.dataset.form === 'gmail') submitGmail();
+  else submitForm();
 });
 document.addEventListener('change', (event) => {
   if (event.target.name !== 'domain' || !form) return;

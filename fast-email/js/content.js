@@ -177,7 +177,7 @@ export const PAGES = {
 <h2>Do I need to register?</h2><p>No. An address is ready as soon as you open the page.</p>
 <h2>How long are emails kept?</h2><p>About 1 hour on most domains, and up to 7 days on password-protected ones. The line under your inbox shows the time for your current address. Copy anything important before then.</p>
 <h2>How long does the address last?</h2><p>You can keep using it until you delete it or the mail service retires its domain. It is saved in this browser, so clearing your browser data removes it from the list.</p>
-<h2>My email hasn’t arrived. What should I do?</h2><p>Press <strong>Refresh</strong>, check that you copied the whole address, and ask the website to send it again. If nothing comes after a few minutes, the website may block temporary domains. Press <strong>Change</strong> and try another domain. Some websites block every temporary domain; use your real email there.</p>
+<h2>My email hasn’t arrived. What should I do?</h2><p>Press <strong>Refresh</strong>, check that you copied the whole address, and ask the website to send it again. If nothing comes after a few minutes, the website may block temporary domains. Press <strong>Change</strong> and try another domain. Some websites block every temporary domain. There you can use a <a href="#/gmail">version of your Gmail address</a>.</p>
 <h2>Can I choose my own address?</h2><p>Yes. Press <strong>Change</strong>, type a name and choose a domain.</p>
 <h2>Can other people read my emails?</h2><p>Most domains have no password, so anyone who types the same name sees the same inbox. Random names are hard to guess. The Change page tells you when a domain is protected with a password.</p>
 <h2>Can I send emails?</h2><p>No. FAST EMAIL only receives.</p>
@@ -190,7 +190,7 @@ export const PAGES = {
 <h2>রেজিস্ট্রেশন করতে হবে?</h2><p>না। পাতা খুললেই ঠিকানা প্রস্তুত।</p>
 <h2>ইমেইল কতক্ষণ থাকে?</h2><p>বেশিরভাগ ডোমেইনে প্রায় ১ ঘণ্টা, পাসওয়ার্ড-সুরক্ষিত ডোমেইনে সর্বোচ্চ ৭ দিন। ইনবক্সের নিচে আপনার বর্তমান ঠিকানার সময় লেখা থাকে। দরকারি কিছু থাকলে আগেই কপি করে রাখুন।</p>
 <h2>ঠিকানা কতদিন চলে?</h2><p>আপনি মুছে না ফেলা পর্যন্ত, অথবা মেইল সার্ভিস ডোমেইনটি বন্ধ না করা পর্যন্ত। ঠিকানা এই ব্রাউজারে সেভ থাকে, তাই ব্রাউজারের ডেটা মুছলে তালিকা থেকেও চলে যাবে।</p>
-<h2>ইমেইল আসেনি, কী করব?</h2><p><strong>রিফ্রেশ</strong> চাপুন, পুরো ঠিকানা কপি হয়েছে কি না দেখুন, আর ওয়েবসাইটকে আবার পাঠাতে বলুন। কয়েক মিনিটেও না এলে হয়তো ওয়েবসাইটটি অস্থায়ী ডোমেইন ব্লক করে। <strong>পরিবর্তন</strong> চেপে অন্য ডোমেইন দিয়ে চেষ্টা করুন। কিছু ওয়েবসাইট সব অস্থায়ী ডোমেইন ব্লক করে, সেখানে আসল ইমেইল দিন।</p>
+<h2>ইমেইল আসেনি, কী করব?</h2><p><strong>রিফ্রেশ</strong> চাপুন, পুরো ঠিকানা কপি হয়েছে কি না দেখুন, আর ওয়েবসাইটকে আবার পাঠাতে বলুন। কয়েক মিনিটেও না এলে হয়তো ওয়েবসাইটটি অস্থায়ী ডোমেইন ব্লক করে। <strong>পরিবর্তন</strong> চেপে অন্য ডোমেইন দিয়ে চেষ্টা করুন। কিছু ওয়েবসাইট সব অস্থায়ী ডোমেইন ব্লক করে, সেখানে <a href="#/gmail">আপনার Gmail ঠিকানার নতুন রূপ</a> দিতে পারেন।</p>
 <h2>নিজের পছন্দের ঠিকানা নেওয়া যায়?</h2><p>হ্যাঁ। <strong>পরিবর্তন</strong> চেপে নাম লিখুন আর ডোমেইন বেছে নিন।</p>
 <h2>অন্য কেউ আমার ইমেইল পড়তে পারবে?</h2><p>বেশিরভাগ ডোমেইনে পাসওয়ার্ড নেই, তাই কেউ একই নাম লিখলে একই ইনবক্স দেখবে। এলোমেলো নাম অনুমান করা কঠিন। কোনো ডোমেইন পাসওয়ার্ড দিয়ে সুরক্ষিত হলে পরিবর্তন পাতায় লেখা থাকে।</p>
 <h2>ইমেইল পাঠানো যায়?</h2><p>না। FAST EMAIL শুধু ইমেইল গ্রহণ করে।</p>
@@ -202,7 +202,7 @@ export const PAGES = {
     en: {
       title: 'Privacy',
       body: `
-<h2>What FAST EMAIL stores</h2><p>Nothing on a server of its own. Your addresses, their passwords, your language and which emails you have read are saved in this browser. Deleting an address or clearing your browser data removes them.</p>
+<h2>What FAST EMAIL stores</h2><p>Nothing on a server of its own. Your addresses, their passwords, your language, the Gmail address you typed and which emails you have read are saved in this browser. Clearing your browser data removes all of it.</p>
 <h2>Who receives your email</h2><p>Your browser connects directly to Guerrilla Mail or Mail.gw, which receive and hold the messages. They can see your IP address and the emails sent to your temporary address. Their own privacy rules apply.</p>
 <h2>Images and links</h2><p>Images in emails stay hidden until you choose to show them. Scripts in emails never run. Links open in a new tab, and the website you visit can see your visit as usual.</p>
 <h2>Cookies and tracking</h2><p>FAST EMAIL sets no cookies and has no ads or analytics. The company that hosts the website may keep ordinary access logs.</p>`,
@@ -210,7 +210,7 @@ export const PAGES = {
     bn: {
       title: 'গোপনীয়তা',
       body: `
-<h2>FAST EMAIL কী সেভ করে</h2><p>নিজস্ব কোনো সার্ভারে কিছুই না। আপনার ঠিকানা, পাসওয়ার্ড, ভাষা আর কোন ইমেইল পড়েছেন, সব এই ব্রাউজারে সেভ থাকে। ঠিকানা মুছলে বা ব্রাউজারের ডেটা মুছলে এগুলোও চলে যায়।</p>
+<h2>FAST EMAIL কী সেভ করে</h2><p>নিজস্ব কোনো সার্ভারে কিছুই না। আপনার ঠিকানা, পাসওয়ার্ড, ভাষা, আপনার লেখা Gmail ঠিকানা আর কোন ইমেইল পড়েছেন, সব এই ব্রাউজারে সেভ থাকে। ব্রাউজারের ডেটা মুছলে সবই চলে যায়।</p>
 <h2>আপনার ইমেইল কে গ্রহণ করে</h2><p>আপনার ব্রাউজার সরাসরি Guerrilla Mail বা Mail.gw-এর সাথে যুক্ত হয়। তারাই ইমেইল গ্রহণ করে ও রাখে। তারা আপনার IP ঠিকানা আর অস্থায়ী ঠিকানায় আসা ইমেইল দেখতে পারে। তাদের নিজস্ব গোপনীয়তা নীতি প্রযোজ্য।</p>
 <h2>ছবি আর লিংক</h2><p>আপনি না চাওয়া পর্যন্ত ইমেইলের ছবি লুকানো থাকে। ইমেইলের ভেতরের স্ক্রিপ্ট কখনো চলে না। লিংক নতুন ট্যাবে খোলে, আর সেই ওয়েবসাইট স্বাভাবিকভাবেই আপনার ভিজিট দেখতে পায়।</p>
 <h2>কুকি আর ট্র্যাকিং</h2><p>FAST EMAIL কোনো কুকি ব্যবহার করে না, বিজ্ঞাপন বা অ্যানালিটিক্সও নেই। যে কোম্পানি ওয়েবসাইট হোস্ট করে তারা সাধারণ অ্যাক্সেস লগ রাখতে পারে।</p>`,
