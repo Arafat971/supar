@@ -1,6 +1,6 @@
 // Cloudflare: the site, the server and the database in one Worker. The database is made on the first deploy.
 {
-  "name": "fast-pos",
+  "name": "supar", // must be the name of the Worker in the Cloudflare dashboard
   "main": "server/worker.mjs",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,

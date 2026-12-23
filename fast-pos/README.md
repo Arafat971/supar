@@ -35,7 +35,7 @@ When you add a file under `app/`, add it to the list in `app/sw.js` so it works 
 Cloudflare's free plan is enough to start, needs no card and does not forbid business use.
 
 1. In the Cloudflare dashboard: Workers & Pages, Create application, GitHub, this repository.
-2. Project name `fast-pos`, root directory `fast-pos`, no build command, deploy command `npx wrangler deploy`, and the branch to publish. The database (D1) is made on the first deploy and its tables on the first request.
+2. Project name: the `name` in `wrangler.jsonc` (now `supar`), root directory `fast-pos`, no build command, deploy command `npx wrangler deploy`, and the branch to publish. The database (D1) is made on the first deploy and its tables on the first request.
 3. Open `/app/admin.html` at once and make an account: the first one there becomes the admin. Then set the prices and the WhatsApp number.
 
 After that every push to that branch is published. Do not rename the Worker or remove its `DB` binding: that would start with an empty database.
