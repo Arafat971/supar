@@ -175,27 +175,27 @@ export const PAGES = {
       title: 'Frequently asked questions',
       body: `
 <h2>Do I need to register?</h2><p>No. An address is ready as soon as you open the page.</p>
-<h2>How long are emails kept?</h2><p>About 1 hour on guerrillamailblock.com, and up to 7 days on other domains. The line under your inbox shows the time for your current address. Copy anything important before then.</p>
+<h2>How long are emails kept?</h2><p>About 1 hour on most domains, and up to 7 days on password-protected ones. The line under your inbox shows the time for your current address. Copy anything important before then.</p>
 <h2>How long does the address last?</h2><p>You can keep using it until you delete it or the mail service retires its domain. It is saved in this browser, so clearing your browser data removes it from the list.</p>
-<h2>My email hasn’t arrived. What should I do?</h2><p>Press <strong>Refresh</strong>, check that you copied the whole address, and ask the website to send it again. If nothing comes after a few minutes, the website may block temporary domains. Press <strong>Change</strong> and try another domain if one is listed.</p>
+<h2>My email hasn’t arrived. What should I do?</h2><p>Press <strong>Refresh</strong>, check that you copied the whole address, and ask the website to send it again. If nothing comes after a few minutes, the website may block temporary domains. Press <strong>Change</strong> and try another domain. Some websites block every temporary domain; use your real email there.</p>
 <h2>Can I choose my own address?</h2><p>Yes. Press <strong>Change</strong>, type a name and choose a domain.</p>
-<h2>Can other people read my emails?</h2><p>On guerrillamailblock.com there is no password, so anyone who types the same name sees the same inbox. Random names are hard to guess. Other domains use a password that stays in your browser.</p>
+<h2>Can other people read my emails?</h2><p>Most domains have no password, so anyone who types the same name sees the same inbox. Random names are hard to guess. The Change page tells you when a domain is protected with a password.</p>
 <h2>Can I send emails?</h2><p>No. FAST EMAIL only receives.</p>
 <h2>Can I open my inbox on my phone?</h2><p>Yes. Press the QR button next to your address and scan the code.</p>
-<h2>Can I download attachments?</h2><p>On password-protected domains, yes. On guerrillamailblock.com you only see the file names.</p>`,
+<h2>Can I download attachments?</h2><p>On password-protected domains, yes. On the others you only see the file names.</p>`,
     },
     bn: {
       title: 'সাধারণ প্রশ্ন',
       body: `
 <h2>রেজিস্ট্রেশন করতে হবে?</h2><p>না। পাতা খুললেই ঠিকানা প্রস্তুত।</p>
-<h2>ইমেইল কতক্ষণ থাকে?</h2><p>guerrillamailblock.com-এ প্রায় ১ ঘণ্টা, অন্য ডোমেইনে সর্বোচ্চ ৭ দিন। ইনবক্সের নিচে আপনার বর্তমান ঠিকানার সময় লেখা থাকে। দরকারি কিছু থাকলে আগেই কপি করে রাখুন।</p>
+<h2>ইমেইল কতক্ষণ থাকে?</h2><p>বেশিরভাগ ডোমেইনে প্রায় ১ ঘণ্টা, পাসওয়ার্ড-সুরক্ষিত ডোমেইনে সর্বোচ্চ ৭ দিন। ইনবক্সের নিচে আপনার বর্তমান ঠিকানার সময় লেখা থাকে। দরকারি কিছু থাকলে আগেই কপি করে রাখুন।</p>
 <h2>ঠিকানা কতদিন চলে?</h2><p>আপনি মুছে না ফেলা পর্যন্ত, অথবা মেইল সার্ভিস ডোমেইনটি বন্ধ না করা পর্যন্ত। ঠিকানা এই ব্রাউজারে সেভ থাকে, তাই ব্রাউজারের ডেটা মুছলে তালিকা থেকেও চলে যাবে।</p>
-<h2>ইমেইল আসেনি, কী করব?</h2><p><strong>রিফ্রেশ</strong> চাপুন, পুরো ঠিকানা কপি হয়েছে কি না দেখুন, আর ওয়েবসাইটকে আবার পাঠাতে বলুন। কয়েক মিনিটেও না এলে হয়তো ওয়েবসাইটটি অস্থায়ী ডোমেইন ব্লক করে। <strong>পরিবর্তন</strong> চেপে তালিকায় অন্য ডোমেইন থাকলে সেটি দিয়ে চেষ্টা করুন।</p>
+<h2>ইমেইল আসেনি, কী করব?</h2><p><strong>রিফ্রেশ</strong> চাপুন, পুরো ঠিকানা কপি হয়েছে কি না দেখুন, আর ওয়েবসাইটকে আবার পাঠাতে বলুন। কয়েক মিনিটেও না এলে হয়তো ওয়েবসাইটটি অস্থায়ী ডোমেইন ব্লক করে। <strong>পরিবর্তন</strong> চেপে অন্য ডোমেইন দিয়ে চেষ্টা করুন। কিছু ওয়েবসাইট সব অস্থায়ী ডোমেইন ব্লক করে, সেখানে আসল ইমেইল দিন।</p>
 <h2>নিজের পছন্দের ঠিকানা নেওয়া যায়?</h2><p>হ্যাঁ। <strong>পরিবর্তন</strong> চেপে নাম লিখুন আর ডোমেইন বেছে নিন।</p>
-<h2>অন্য কেউ আমার ইমেইল পড়তে পারবে?</h2><p>guerrillamailblock.com-এ পাসওয়ার্ড নেই, তাই কেউ একই নাম লিখলে একই ইনবক্স দেখবে। এলোমেলো নাম অনুমান করা কঠিন। অন্য ডোমেইনে পাসওয়ার্ড থাকে, যা শুধু আপনার ব্রাউজারে সেভ হয়।</p>
+<h2>অন্য কেউ আমার ইমেইল পড়তে পারবে?</h2><p>বেশিরভাগ ডোমেইনে পাসওয়ার্ড নেই, তাই কেউ একই নাম লিখলে একই ইনবক্স দেখবে। এলোমেলো নাম অনুমান করা কঠিন। কোনো ডোমেইন পাসওয়ার্ড দিয়ে সুরক্ষিত হলে পরিবর্তন পাতায় লেখা থাকে।</p>
 <h2>ইমেইল পাঠানো যায়?</h2><p>না। FAST EMAIL শুধু ইমেইল গ্রহণ করে।</p>
 <h2>ফোনে ইনবক্স খোলা যায়?</h2><p>হ্যাঁ। ঠিকানার পাশের QR বাটন চেপে কোডটি স্ক্যান করুন।</p>
-<h2>সংযুক্ত ফাইল ডাউনলোড করা যায়?</h2><p>পাসওয়ার্ড-সুরক্ষিত ডোমেইনে যায়। guerrillamailblock.com-এ শুধু ফাইলের নাম দেখা যায়।</p>`,
+<h2>সংযুক্ত ফাইল ডাউনলোড করা যায়?</h2><p>পাসওয়ার্ড-সুরক্ষিত ডোমেইনে যায়। অন্যগুলোতে শুধু ফাইলের নাম দেখা যায়।</p>`,
     },
   },
   privacy: {

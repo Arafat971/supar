@@ -71,7 +71,16 @@ function decodeEntities(text) {
 // ---------------------------------------------------------------- Guerrilla
 
 const GUERRILLA_API = 'https://api.guerrillamail.com/ajax.php';
-const GUERRILLA_DOMAIN = 'guerrillamailblock.com';
+// One inbox per name: mail sent to any of these domains arrives in the same place.
+// The API always answers with the first one, so the visitor's choice is kept here.
+export const GUERRILLA_DOMAINS = [
+  'guerrillamailblock.com',
+  'sharklasers.com',
+  'grr.la',
+  'pokemail.net',
+  'spam4.me',
+  'guerrillamail.com',
+];
 
 async function guerrillaCall(f, params = {}) {
   const query = new URLSearchParams({ f, lang: 'en' });
@@ -87,10 +96,10 @@ async function guerrillaCall(f, params = {}) {
   }
 }
 
-async function guerrillaOpen(name) {
+async function guerrillaOpen(name, domain = GUERRILLA_DOMAINS[0]) {
   const data = await guerrillaCall('set_email_user', { email_user: name });
   if (!data.email_addr || !data.sid_token) throw new MailError('server', 'No address returned');
-  return { address: data.email_addr, sid: data.sid_token };
+  return { address: `${data.email_addr.split('@')[0]}@${domain}`, sid: data.sid_token };
 }
 
 /** Sessions end after roughly 18 idle minutes, but the address can be reopened. */
@@ -99,7 +108,7 @@ async function guerrillaSession(box, f, params, isLive) {
     const data = await guerrillaCall(f, { ...params, sid_token: box.sid });
     if (isLive(data)) return data;
   }
-  const opened = await guerrillaOpen(box.address.split('@')[0]);
+  const opened = await guerrillaOpen(...box.address.split('@'));
   box.sid = opened.sid;
   box.address = opened.address;
   const data = await guerrillaCall(f, { ...params, sid_token: box.sid });
@@ -113,11 +122,11 @@ const guerrilla = {
   hasSource: false,
 
   async domains() {
-    return [GUERRILLA_DOMAIN];
+    return GUERRILLA_DOMAINS;
   },
 
-  async create(name) {
-    return guerrillaOpen(name);
+  async create(name, domain) {
+    return guerrillaOpen(name, domain);
   },
 
   async list(box) {
@@ -320,7 +329,7 @@ export const providerOf = (box) => providers[box.provider];
 
 /** Every domain a visitor can pick right now: [{ provider, domain }]. */
 export async function availableDomains() {
-  const found = [{ provider: 'guerrilla', domain: GUERRILLA_DOMAIN }];
+  const found = GUERRILLA_DOMAINS.map((domain) => ({ provider: 'guerrilla', domain }));
   try {
     for (const domain of await mailgw.domains()) found.push({ provider: 'mailgw', domain });
   } catch {
@@ -373,7 +382,8 @@ export function boxFromShareCode(code) {
   const [name, domain, extra] = String(address).split('@');
   if (extra !== undefined || !isValidName(name) || !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(domain || ''))
     return null;
-  if (provider === 'guerrilla') return toBox(provider, { address, sid: '' });
+  if (provider === 'guerrilla' && GUERRILLA_DOMAINS.includes(domain.toLowerCase()))
+    return toBox(provider, { address, sid: '' });
   if (provider === 'mailgw' && password) return toBox(provider, { address, password, token: '' });
   return null;
 }

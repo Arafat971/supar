@@ -23,7 +23,7 @@ Browser সরাসরি দুটি বিনামূল্যের public
 
 | Service | Domain | ইমেইল থাকে | Password | Attachment |
 |---|---|---|---|---|
-| Guerrilla Mail (মূল) | `guerrillamailblock.com` | ১ ঘণ্টা | নেই | শুধু নাম |
+| Guerrilla Mail (মূল) | `guerrillamailblock.com`, `sharklasers.com`, `grr.la`, `pokemail.net`, `spam4.me`, `guerrillamail.com` (একই নামের inbox একটাই) | ১ ঘণ্টা | নেই | শুধু নাম |
 | Mail.gw (বাড়তি) | নিজস্ব তালিকা | সর্বোচ্চ ৭ দিন | আছে | download হয় |
 
 Mail.gw চালু না থাকলে তার domain তালিকায় দেখা যায় না। Guerrilla Mail বন্ধ থাকলে site নিজে থেকে Mail.gw ব্যবহার করে।

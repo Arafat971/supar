@@ -1,4 +1,5 @@
 import {
+  GUERRILLA_DOMAINS,
   availableDomains,
   boxFromShareCode,
   createBox,
@@ -587,7 +588,7 @@ async function openForm() {
   const current = { name: randomName(), domains: [], domain: '', error: '', busy: false };
   form = current;
   const box = activeBox();
-  current.domains = [{ provider: 'guerrilla', domain: 'guerrillamailblock.com' }];
+  current.domains = GUERRILLA_DOMAINS.map((domain) => ({ provider: 'guerrilla', domain }));
   current.domain = current.domains[0].domain;
   const domains = await availableDomains();
   if (form !== current || current.busy) return;

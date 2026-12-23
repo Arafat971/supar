@@ -222,7 +222,7 @@ dialog .buttons{margin-top:22px}
   .box h2{font-size:min(20.5px,4.75vw);margin-bottom:20px}
   .field{display:grid;grid-template-columns:1fr 1fr;gap:20px 7px;padding:0;background:none;border-radius:26px;container-type:inline-size}
   .field:focus-within{box-shadow:none}
-  .field input{grid-column:1/-1;width:100%;height:52px;border-radius:99px;background:#2c2c34;padding:0 15px;font-size:min(20px,calc((100cqw - 32px)/(var(--n)*.575)))}
+  .field input{grid-column:1/-1;width:100%;height:52px;border-radius:99px;background:#2c2c34;padding:0 15px;font-size:min(20px,calc((100cqw - 32px)/(var(--n)*.61)))}
   .field input:focus{box-shadow:0 0 0 2px var(--green)}
   .round{width:100%;height:46px;font-size:16px}
   .round span{display:inline}
