@@ -3,13 +3,11 @@
 // works as before and simply doesn't offer these addresses.
 
 import { createMailbox } from '../server/mailbox.js';
+import { readSettings } from '../server/settings.js';
 
 export const maxDuration = 30;
 
-const mailbox = createMailbox({
-  user: process.env.GMAIL_USER,
-  password: process.env.GMAIL_APP_PASSWORD,
-});
+const mailbox = createMailbox(readSettings(process.env));
 
 const STATUS = { setup: 503, login: 503, offline: 502, busy: 429, expired: 410, gone: 404, large: 413 };
 const NO_STORE = { 'Cache-Control': 'no-store' };

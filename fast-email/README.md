@@ -41,7 +41,7 @@ Mail.gw শুধু তাদের API দিয়ে বানানো app 
 3. Vercel-এর `fast-email-inbox` project-এ Settings → Environment Variables-এ Production-এর জন্য দিন:
    - `GMAIL_USER`: পুরো Gmail ঠিকানা
    - `GMAIL_APP_PASSWORD`: ১৬ অক্ষরের App password
-4. আবার deploy করুন। `/api/gmail` খুললে `{"status":"ready"}` দেখাবে। `setup` মানে মান দেওয়া হয়নি, `login` মানে Google password নেয়নি।
+4. আবার deploy করুন। `/api/gmail` খুললে `{"status":"ready"}` দেখাবে। `setup` মানে মান দেওয়া হয়নি, `no-address` মানে Gmail ঠিকানা পাওয়া যায়নি, `no-password` মানে ১৬ অক্ষরের App password পাওয়া যায়নি, `login` মানে Google password নেয়নি।
 
 ঠিকানা ২৪ ঘণ্টা চলে, আর একই ঠিকানা দুই সপ্তাহের মধ্যে আর কাউকে দেওয়া হয় না। হিসাবটা ওই Gmail-এর `FAST EMAIL addresses` label-এ থাকে, সেটি মুছবেন না। এক IP থেকে ঘণ্টায় ২০টির বেশি ঠিকানা বানানো যায় না। Google-এর নিজের পাঠানো ইমেইল কাউকে দেখানো হয় না, কারণ সেগুলো মেইলবক্সের নিরাপত্তা নিয়ে হতে পারে।
 

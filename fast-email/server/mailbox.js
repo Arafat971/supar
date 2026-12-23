@@ -256,7 +256,7 @@ export function createMailbox({ user = '', password = '', imap = {}, now = Date.
   return {
     /** 'ready', or the reason why not. */
     async status() {
-      if (!isSetUp) return 'setup';
+      if (!isSetUp) return plainName(owner) ? 'no-password' : pass ? 'no-address' : 'setup';
       try {
         await refresh();
         return 'ready';

@@ -4,6 +4,7 @@ import { ImapFlow } from 'imapflow';
 import hoodiecrow from 'hoodiecrow-imap';
 import { freeAddress, makeKey, plainName, readKey, recipients } from './addresses.js';
 import { createMailbox } from './mailbox.js';
+import { readSettings } from './settings.js';
 
 const USER = 'fast.mailbox26@gmail.com';
 const PASS = 'abcdefghijklmnop';
@@ -107,6 +108,13 @@ test('versions reach the same mailbox and never repeat', () => {
   }
 });
 
+test('settings are found under mistyped names', () => {
+  const password = 'abcd efgh ijkl mnop';
+  assert.deepEqual(readSettings({ gmailapikey: password, Gmailkey: ` ${USER} `, PATH: 'x' }), { user: USER, password });
+  assert.deepEqual(readSettings({ aGmail: 'other.one@gmail.com', GMAIL_USER: USER, GMAIL_APP_PASSWORD: password }), { user: USER, password });
+  assert.deepEqual(readSettings({ Gmailkey: 'AIzaSyD-not-an-app-password', OTHER: password }), { user: '', password: '' });
+});
+
 test('keys cannot be changed', () => {
   const key = makeKey('s', 'a.b@gmail.com', 5);
   assert.equal(readKey('s', key).address, 'a.b@gmail.com');
@@ -123,7 +131,8 @@ test('the address Google delivered to wins over the To line', () => {
 
 test('not set up, or a wrong password', async () => {
   assert.equal(await mailbox({ user: '', password: '' }).status(), 'setup');
-  assert.equal(await mailbox({ user: 'x@yahoo.com' }).status(), 'setup');
+  assert.equal(await mailbox({ user: 'x@yahoo.com' }).status(), 'no-address');
+  assert.equal(await mailbox({ password: '' }).status(), 'no-password');
   const wrong = mailbox({ password: 'nope' });
   assert.equal(await wrong.status(), 'login');
   assert.equal(await wrong.status(), 'login');
