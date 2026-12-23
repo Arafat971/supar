@@ -134,6 +134,8 @@ const guerrilla = {
         fromName: '',
         from: decodeEntities(String(m.mail_from || '')),
         subject: decodeEntities(String(m.mail_subject || '')),
+        // The service sometimes loses the subject, so the first words stand in for it.
+        excerpt: decodeEntities(String(m.mail_excerpt || '')).trim(),
         date: Number(m.mail_timestamp) * 1000,
         seen: Number(m.mail_read) === 1,
         hasFiles: Number(m.att) > 0,
@@ -147,9 +149,13 @@ const guerrilla = {
       { email_id: id },
       (d) => Boolean(d && d.mail_id),
     );
-    const body = String(m.mail_body || '');
+    let body = String(m.mail_body || '');
+    // Plain text arrives as the inside of a <pre>, with the closing tag left on.
+    const isPre = /<\/pre>\s*$/i.test(body) && !/<pre[\s>]/i.test(body);
+    if (isPre) body = body.replace(/<\/pre>\s*$/i, '');
     // The declared content_type is unreliable, so look at the body itself.
     const isHtml = /<\/?[a-z][^>]*>/i.test(body);
+    if (isPre) body = isHtml ? `<pre>${body}</pre>` : decodeEntities(body);
     return {
       id: String(m.mail_id),
       fromName: '',

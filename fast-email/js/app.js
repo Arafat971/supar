@@ -129,13 +129,15 @@ function actionsHtml() {
     </div></div>`;
 }
 
+const subjectOf = (message) => message.subject || message.excerpt || t('noSubject');
+
 function rowHtml(message, box) {
   const unread = !message.seen && !isSeen(box, message.id);
   const name = message.fromName || message.from || t('unknownSender');
   return `
     <li><a class="row cols ${unread ? 'new' : ''}" href="#/view/${encodeURIComponent(message.id)}" data-id="${esc(message.id)}">
       <span class="who">${unread ? `<span class="dot" role="img" aria-label="${t('unread')}"></span>` : ''}<b>${esc(name)}</b>${message.fromName ? `<small>${esc(message.from)}</small>` : ''}</span>
-      <span class="what">${esc(message.subject || t('noSubject'))}${message.hasFiles ? icon('clip') : ''}</span>
+      <span class="what">${esc(subjectOf(message))}${message.hasFiles ? icon('clip') : ''}</span>
       <span class="go">${formatShort(message.date)}${icon('next')}</span>
     </a></li>`;
 }
@@ -460,7 +462,7 @@ function notify(box, fresh) {
   if (!alertsActive() || !document.hidden) return;
   for (const message of fresh.slice(0, 3)) {
     try {
-      const note = new Notification(message.subject || t('newMail'), {
+      const note = new Notification(message.subject || message.excerpt || t('newMail'), {
         body: message.fromName || message.from,
         icon: 'img/icon.svg',
         tag: message.id,
@@ -494,7 +496,7 @@ async function check() {
     Object.assign(inbox, { messages, loaded: true, checkedAt: Date.now(), error: '', fails: 0 });
     if (fresh.length) {
       notify(box, fresh);
-      toast(`${t('newMail')}: ${fresh[0].subject || t('noSubject')}`);
+      toast(`${t('newMail')}: ${subjectOf(fresh[0])}`);
     }
     inbox.checking = false;
     if (changed) renderInbox();
