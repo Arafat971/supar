@@ -3,10 +3,12 @@
 Point of sale for one shop counter. Plain HTML, CSS and JavaScript modules: no build step, no dependencies to install. It does not share code or data with FUN PLACE (the site at the repository root).
 
 - `index.html`: public landing page
-- `app/`: the POS. Opens at `/fast-pos/app/` on the deployed site
+- `app/`: the POS
 - `tests/`: `node --test fast-pos/tests/*.test.mjs`
 
 Run it: `python3 -m http.server 4173 --directory fast-pos`, then open `http://localhost:4173/`. It needs https or localhost.
+
+Live: https://fast-pos-kohl.vercel.app/ (Vercel project `fast-pos`, root directory `fast-pos`, settings in `vercel.json` here). FUN PLACE is a separate Vercel project.
 
 ## Where things are
 
