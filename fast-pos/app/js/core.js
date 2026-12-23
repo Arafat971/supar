@@ -47,11 +47,13 @@ export function price(cart, tax) {
   const rate = tax.on ? tax.rate / 100 : 0;
   const lines = cart.lines.map(l => {
     const gross = Math.round(l.price * l.qty);
-    const lineDisc = discountAmount(l.disc, gross);
+    // A discount typed by the cashier replaces the offer on that item.
+    const lineDisc = l.disc ? discountAmount(l.disc, gross) : Math.min(gross, l.offer?.amount || 0);
     return { ...l, gross, lineDisc, net: gross - lineDisc };
   });
   const subtotal = lines.reduce((a, l) => a + l.net, 0);
-  const discount = discountAmount(cart.discount, subtotal);
+  const offerDisc = Math.min(subtotal, cart.offer?.amount || 0);
+  const discount = offerDisc + discountAmount(cart.discount, subtotal - offerDisc);
   const parts = allocate(discount, lines.map(l => l.net));
   lines.forEach((l, i) => { l.after = l.net - parts[i]; });
 
@@ -65,8 +67,31 @@ export function price(cart, tax) {
     l.total = l.after + (tax.inclusive ? 0 : l.vat);
   });
   const total = subtotal - discount + shipping + (tax.inclusive ? 0 : vat);
-  return { lines, subtotal, discount, shipping, vat, total, taxable: total - vat,
+  // What the cashier gave away by hand, against the full price: compared with the limit of the account.
+  const gross = lines.reduce((a, l) => a + l.gross, 0), manual = discount - offerDisc + lines.reduce((a, l) => a + (l.disc ? l.lineDisc : 0), 0);
+  return { lines, subtotal, discount, offerDisc, manual, gross, shipping, vat, total, taxable: total - vat,
     count: lines.reduce((a, l) => a + l.qty, 0) };
+}
+
+/**
+ * Adds offers to a cart before price(). One offer per item and one on the whole bill: the best for the customer.
+ * offer: { on, kind: pct|amt|bxgy, value, buy, free, scope: all|category|product, target, code, from, to, min, limit, used }
+ * find(line) gives the product of a line; day is YYYY-MM-DD.
+ */
+export const offerLive = (o, day, code) => o.on && (!o.from || day >= o.from) && (!o.to || day <= o.to) && !(o.limit && (o.used || 0) >= o.limit) && (!o.code || o.code === code);
+export function applyOffers(cart, offers, find, day) {
+  const live = offers.filter(o => offerLive(o, day, cart.coupon)), pick = l => l.reduce((a, b) => (b.amount > (a?.amount || 0) ? b : a), null);
+  const make = (o, amount) => ({ id: o.id, name: o.name, amount });
+  const onBill = o => o.scope === 'all' && o.kind !== 'bxgy';
+  let sub = 0;
+  const lines = cart.lines.map(l => {
+    const gross = Math.round(l.price * l.qty), p = find(l);
+    const mine = live.filter(o => !onBill(o) && (o.scope === 'all' || (o.scope === 'category' ? p?.category === o.target : l.pid === o.target || (p?.gid && p.gid === o.target))));
+    const offer = l.disc ? null : pick(mine.map(o => make(o, Math.min(gross, o.kind === 'pct' ? Math.round((gross * o.value) / 100) : o.kind === 'amt' ? Math.round(o.value * l.qty) : Math.round(Math.floor(l.qty / (o.buy + o.free) + 1e-9) * o.free * l.price)))));
+    sub += gross - (l.disc ? discountAmount(l.disc, gross) : offer?.amount || 0);
+    return { ...l, offer };
+  });
+  return { ...cart, lines, offer: pick(live.filter(o => onBill(o) && sub >= (o.min || 0)).map(o => make(o, discountAmount({ type: o.kind, value: o.value }, sub)))) };
 }
 
 /** Settles tendered payments. Change can only come out of cash. */
@@ -95,7 +120,7 @@ export function refund(sale, qtys) {
     const t = share(l.total, before + q) - share(l.total, before);
     const v = share(l.vat, before + q) - share(l.vat, before);
     total += t; vat += v; cost += Math.round((l.cost || 0) * q);
-    lines.push({ index: i, pid: l.pid, name: l.name, qty: q, total: t, vat: v });
+    lines.push({ index: i, pid: l.pid, name: l.name, qty: q, total: t, vat: v, ...(l.zero ? { zero: true, vatex: l.vatex || '' } : {}) });
   });
   return { lines, total, vat, cost };
 }
@@ -106,9 +131,9 @@ export function averageCost(stock, cost, qty, unitCost) {
 }
 
 /** What the drawer should hold: float + cash in - cash out, all tagged with the register id. */
-export function drawer(reg, { sales, returns, expenses }) {
+export function drawer(reg, { sales, returns, expenses, purchases = [] }) {
   const by = {};
-  let refunds = 0, spent = 0, count = 0, sold = 0;
+  let suppliers = 0, refunds = 0, spent = 0, count = 0, sold = 0;
   for (const s of sales) {
     if (s.type !== 'sale') continue;
     if (s.registerId === reg.id) { count++; sold += s.total; }
@@ -116,7 +141,8 @@ export function drawer(reg, { sales, returns, expenses }) {
   }
   for (const r of returns) if (r.registerId === reg.id && r.method === 'cash') refunds += r.paidOut;
   for (const e of expenses) if (e.registerId === reg.id && e.method === 'cash') spent += e.amount;
-  return { by, refunds, spent, count, sold, expected: reg.opening + (by.cash || 0) - refunds - spent };
+  for (const b of purchases) for (const p of b.payments || []) if (p.registerId === reg.id && p.method === 'cash') suppliers += p.amount;
+  return { by, refunds, spent, suppliers, count, sold, expected: reg.opening + (by.cash || 0) - refunds - spent - suppliers };
 }
 
 export const validVatNo = s => /^3\d{13}3$/.test(s || '');

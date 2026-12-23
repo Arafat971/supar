@@ -1,8 +1,8 @@
-import { open, db, all, commit, shop, uid, onRemoteChange } from './db.js';
-import { html, icon, MARK, $, $$, set, actions, forms, field, check, fail, wire, closeAll } from './ui.js';
+import { open, db, all, commit, shop, uid, onRemoteChange, replaceAll } from './db.js';
+import { html, icon, MARK, $, $$, set, actions, forms, field, check, fail, wire, closeAll, toast } from './ui.js';
 import { t, lang, setLang } from './i18n.js';
 import { langs } from './theme.js';
-import { me, signIn, signOut, isAdmin, pinHash } from './session.js';
+import { me, signIn, signOut, isAdmin, can, pinHash } from './session.js';
 import { readShop, makeStaff, settings } from './settings.js';
 import { demo } from './demo.js';
 import * as pos from './pos.js';
@@ -10,30 +10,51 @@ import * as sales from './sales.js';
 import * as stock from './stock.js';
 import * as people from './people.js';
 import * as rep from './reports.js';
+import './camera.js';
+import './labels.js';
+import { purchases } from './buying.js';
+import { stockCheck } from './count.js';
+import { offers } from './offers.js';
+import * as cloud from './cloud.js';
+import * as fatoora from './fatoora.js';
+import { configured, session, fromLink } from './api.js';
 
+// name: [icon, label, screen, permission]; 'admin' is for admins only.
 const ROUTES = {
-  pos: ['cart', 'POS', pos.render], home: ['grid', 'Dashboard', rep.dashboard, 1], sales: ['receipt', 'Sales', sales.render], products: ['box', 'Products', stock.products, 1],
-  purchases: ['truck', 'Purchases', stock.purchases, 1], customers: ['users', 'Customers', people.customers], expenses: ['wallet', 'Expenses', people.expenses, 1], reports: ['chart', 'Reports', rep.reports, 1], settings: ['gear', 'Settings', settings, 1],
+  pos: ['cart', 'POS', pos.render], home: ['grid', 'Dashboard', rep.dashboard, 'reports'], sales: ['receipt', 'Sales', sales.render], products: ['box', 'Products', stock.products, 'stock'],
+  check: ['clip', 'Stock check', stockCheck, 'stock'], purchases: ['truck', 'Purchases', purchases, 'stock'], offers: ['percent', 'Offers', offers, 'admin'], customers: ['users', 'Customers', people.customers], expenses: ['wallet', 'Expenses', people.expenses, 'expenses'], reports: ['chart', 'Reports', rep.reports, 'reports'], settings: ['gear', 'Settings', settings, 'admin'],
 };
+const allowed = r => !r[3] || (r[3] === 'admin' ? isAdmin() : can(r[3]));
 actions.lang = el => { setLang(el.dataset.id); closeAll(); draw(); };
 
 /* ---------- first run ---------- */
+let mineShops = null; // shops of the signed-in account; null = not asked yet
+const enter = async () => { mineShops = (await cloud.account()).shops; closeAll(); draw(); };
+actions.openShop = async el => { el.disabled = true; try { await cloud.openShop(el.dataset.id); location.hash = ''; draw(); } finally { el.disabled = false; } };
+actions.newShop = () => { mineShops = []; draw(); };
 function setup(el) {
-  set(el, html`<div class="gate"><div class="gatebox wide"><div class="brand">${MARK}<b>FAST POS</b>${langs()}</div>
-    <h1>${t('Set up your shop')}</h1>
-    <div class="try"><div><b>${t('Just looking?')}</b><p>${t('Start with sample products and two weeks of sales. You can erase it later in Settings.')}</p></div><button type="button" class="btn go lg" data-act="demo">${t('Try the demo shop')}</button></div>
+  const box = body => set(el, html`<div class="gate"><div class="gatebox wide"><div class="brand">${MARK}<b>FAST POS</b>${langs()}</div>${body}</div></div>`);
+  if (configured() && !session.token) return box(html`<h1>${t('Make your shop, or open it here')}</h1>${tryBox()}${cloud.accountForm(enter, true)}`);
+  if (configured() && mineShops?.length) return box(html`<h1>${t('Which shop?')}</h1><p class="mut">${session.email}</p>${cloud.shopList(mineShops)}<div class="acts"><button type="button" class="btn" data-act="newShop">${icon('plus')}${t('Add another shop')}</button></div>`);
+  box(html`<h1>${t('Set up your shop')}</h1>
+    ${configured() ? '' : tryBox()}
     <form data-form="setup">${field(t('Shop name'), 'name', '', { required: true, max: 80 })}${field(t('Arabic name'), 'nameAr', '', { max: 80, attrs: 'dir="rtl" lang="ar"' })}
       ${check(t('This shop is registered for VAT'), 'vatOn', false)}${field(t('VAT number'), 'vatNo', '', { max: 15, attrs: 'inputmode="numeric"', hint: t('Only if you are registered: 15 digits, starting and ending with 3.') })}
       <div class="two">${field(t('Your name'), 'admin', '', { required: true, max: 40 })}${field(t('PIN'), 'pin', '', { type: 'password', required: true, attrs: 'inputmode="numeric" minlength="4" maxlength="8"', hint: t('4 to 8 digits. You need it to sign in.') })}</div>
-      <div class="acts"><button class="btn go">${t('Create shop')}</button></div></form></div></div>`);
+      <div class="acts"><button class="btn go">${t('Create shop')}</button></div></form>`);
 }
-const BASE = { id: 'shop', logo: '', address: '', phone: '', currency: 'SAR', vatOn: false, vatNo: '', vatRate: 15, vatInclusive: true, paper: '80', footer: 'Thank you, come again / شكراً لزيارتكم', autoPrint: false, oversell: false, cashierDiscount: true };
-async function start(rows, staff) {
-  await commit(rows); navigator.storage?.persist?.(); signIn(staff.id); location.hash = '#/pos'; draw();
+const tryBox = () => html`<div class="try"><div><b>${t('Just looking?')}</b><p>${t('Start with sample products and two weeks of sales. You can erase it later in Settings.')}</p></div><button type="button" class="btn go lg" data-act="demo">${t('Try the demo shop')}</button></div>`;
+const BASE = { id: 'shop', logo: '', address: '', phone: '', currency: 'SAR', vatOn: false, vatNo: '', vatRate: 15, vatInclusive: true, paper: '80', footer: 'Thank you, come again / شكراً لزيارتكم', autoPrint: false, oversell: false };
+async function start(rows, staff, online) {
+  await commit(rows);
+  if (online) try { await online(); } catch (e) { await replaceAll({}, { device: false }); throw e; }
+  navigator.storage?.persist?.(); signIn(staff.id); location.hash = '#/pos'; draw();
 }
 forms.setup = async v => {
   const s = readShop(v, BASE), u = await makeStaff({ name: v.admin, role: 'admin', pin: v.pin });
-  await start({ meta: [s], staff: [u] }, u);
+  if (!configured()) return start({ meta: [s], staff: [u] }, u);
+  // The shop is made on the server first, so a failure here leaves nothing half done on this device.
+  await start({ meta: [s], staff: [u] }, u, () => cloud.putOnline(s.name));
 };
 actions.demo = async el => {
   el.disabled = true;
@@ -75,15 +96,19 @@ function draw() {
   if (!shop()) return setup(app);
   if (!me()) return login(app);
   set(app, html`<nav class="rail" aria-label="${t('Menu')}"><div class="brand">${MARK}<b>FAST POS</b></div>
-      ${Object.entries(ROUTES).filter(([, r]) => !r[3] || isAdmin()).map(([k, r]) => html`<a href="#/${k}" data-k="${k}">${icon(r[0])}<span>${t(r[1])}</span></a>`)}
+      ${Object.entries(ROUTES).filter(([, r]) => allowed(r)).map(([k, r]) => html`<a href="#/${k}" data-k="${k}">${icon(r[0])}<span>${t(r[1])}</span></a>`)}
       <button type="button" class="out" data-act="logout">${icon('logout')}<span>${t('Sign out')}</span></button></nav>
-    <div class="work"><header class="top"><button type="button" class="ibtn burger" data-act="menu" aria-label="${t('Menu')}">${icon('menu')}</button><b class="shopn" dir="auto">${shop().name}</b><span class="mut" dir="auto">${me().name}</span><time id="clock"></time>${langs()}</header><main id="main" tabindex="-1"></main></div><div class="veil" data-act="menu"></div>`);
-  route();
+    <div class="work"><header class="top"><button type="button" class="ibtn burger" data-act="menu" aria-label="${t('Menu')}">${icon('menu')}</button><b class="shopn" dir="auto">${shop().name}</b><span class="mut" dir="auto">${me().name}</span><time id="clock"></time><span id="badge"></span>${langs()}</header><div id="notice"></div><main id="main" tabindex="-1"></main></div><div class="veil" data-act="menu"></div>`);
+  route(); notices();
+}
+function notices() {
+  const b = $('#badge'); if (!b) return;
+  set(b, cloud.badge()); set($('#notice'), [cloud.notice(), fatoora.notice()].filter(Boolean).map(x => html`<p role="status">${x}</p>`));
 }
 actions.menu = () => document.body.classList.toggle('nav');
 function route() {
   if (!shop() || !me()) return;
-  const [, k = 'pos', arg] = location.hash.split('/'), r = ROUTES[k] && (!ROUTES[k][3] || isAdmin()) ? ROUTES[k] : ROUTES.pos, key = Object.keys(ROUTES).find(x => ROUTES[x] === r);
+  const [, k = 'pos', arg] = location.hash.split('/'), r = ROUTES[k] && allowed(ROUTES[k]) ? ROUTES[k] : ROUTES.pos, key = Object.keys(ROUTES).find(x => ROUTES[x] === r);
   if (location.hash.split('/')[1] !== key) { history.replaceState(null, '', `#/${key}`); }
   document.body.classList.remove('nav'); document.body.dataset.route = key;
   $$('.rail a').forEach(a => (a.dataset.k === key ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
@@ -105,8 +130,11 @@ const tick = () => { const c = $('#clock'); if (c) c.textContent = new Date().to
   addEventListener('hashchange', () => { closeAll(); route(); });
   document.addEventListener('keydown', pos.onKey);
   document.addEventListener('fp:refresh', route);
-  onRemoteChange(() => { if (!shop() || !me() || !$('#main')) draw(); else if (!$('dialog[open]') && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) route(); });
-  setInterval(tick, 15000);
-  draw();
+  onRemoteChange(() => { if (!shop() || !me() || !$('#main')) draw(); else if (!$('dialog[open]') && !['settings', 'check'].includes(document.body.dataset.route) && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) route(); });
+  document.addEventListener('fp:notice', notices);
+  setInterval(tick, 15000); setInterval(notices, 6e4);
+  const how = configured() ? fromLink() : ''; draw();
+  cloud.start(); fatoora.start();
+  if (how === 'recovery') cloud.askPassword(); else if (how === 'error') toast(t('This link has expired. Ask for a new one.'), 'bad'); else if (how && !shop()) enter().catch(e => toast(e.message, 'bad'));
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

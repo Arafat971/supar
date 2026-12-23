@@ -82,6 +82,7 @@ export const confirmBox = (title, text, yes, danger = true) => new Promise(ok =>
   $('[data-yes]', d).addEventListener('click', () => { v = true; d.close(); });
 });
 
+export const camBtn = () => html`<button type="button" class="cap" data-act="cam" aria-label="${t('Scan with the camera')}" title="${t('Scan with the camera')}">${icon('camera')}</button>`;
 let n = 0;
 export function field(label, name, value = '', o = {}) {
   const id = `f${++n}`;
@@ -89,7 +90,8 @@ export function field(label, name, value = '', o = {}) {
   const c = o.options ? html`<select id="${id}" name="${name}" ${at}>${o.options.map(([v, l]) => html`<option value="${v}" ${raw(String(v) === String(value) ? 'selected' : '')}>${l}</option>`)}</select>`
     : o.area ? html`<textarea id="${id}" name="${name}" rows="2" ${at}>${value}</textarea>`
     : html`<input id="${id}" name="${name}" type="${o.type || 'text'}" value="${value}" autocomplete="off" ${at} ${o.list ? raw(`list="${id}l"`) : ''}>`;
-  return html`<div class="field ${o.cls || ''}"><label for="${id}">${label}</label>${c}${o.list ? html`<datalist id="${id}l">${o.list.map(x => html`<option value="${x}">`)}</datalist>` : ''}${o.hint ? html`<small>${o.hint}</small>` : ''}</div>`;
+  const box = o.cam ? html`<div class="combo">${c}${camBtn()}</div>` : c;
+  return html`<div class="field ${o.cls || ''}"><label for="${id}">${label}</label>${box}${o.list ? html`<datalist id="${id}l">${o.list.map(x => html`<option value="${x}">`)}</datalist>` : ''}${o.hint ? html`<small>${o.hint}</small>` : ''}</div>`;
 }
 export const check = (label, name, on, hint) => html`<label class="check"><input type="checkbox" name="${name}" ${raw(on ? 'checked' : '')}><span>${label}${hint ? html`<small>${hint}</small>` : ''}</span></label>`;
 

@@ -14,7 +14,7 @@ export function figures(from, to) {
   const sales = all('sales').filter(s => s.type === 'sale' && on(s.ts)), rets = all('returns').filter(r => on(r.ts)), exp = all('expenses').filter(e => on(e.ts));
   const add = (l, g) => l.reduce((a, x) => a + g(x), 0);
   const gross = add(sales, s => s.total), refunds = add(rets, r => r.total), vat = add(sales, s => s.vat) - add(rets, r => r.vat);
-  const cost = add(sales, s => add(s.lines, l => Math.round(l.cost * l.qty))) - add(rets, r => r.cost), spent = add(exp, e => e.amount);
+  const cost = add(sales, s => add(s.lines, l => Math.round(l.cost * l.qty))) - add(rets, r => r.cost), spent = add(exp, e => e.amount), lost = -add(all('counts').filter(c => on(c.ts)), c => c.value), vatIn = add(all('purchases').filter(p => on(p.ts)), p => p.vat || 0);
   const pays = {}, prods = new Map(), staff = new Map();
   all('sales').forEach(s => s.type === 'sale' && s.payments.forEach(p => { if (on(p.ts)) pays[p.method] = (pays[p.method] || 0) + p.amount; }));
   rets.forEach(r => { if (r.paidOut) pays[r.method] = (pays[r.method] || 0) - r.paidOut; });
@@ -22,7 +22,7 @@ export function figures(from, to) {
   sales.forEach(s => { s.lines.forEach(l => { const p = prod(l); p.qty += l.qty; p.net += l.total - l.vat; p.cost += Math.round(l.cost * l.qty); }); const k = staff.get(s.cashier) || { n: 0, total: 0 }; k.n++; k.total += s.total; staff.set(s.cashier, k); });
   rets.forEach(r => r.lines.forEach(l => { const p = prod(l), src = db.sales.get(r.saleId)?.lines[l.index]; p.qty -= l.qty; p.net -= l.total - l.vat; if (r.cost && src) p.cost -= Math.round(src.cost * l.qty); }));
   const net = gross - refunds - vat;
-  return { count: sales.length, gross, refunds, vat, net, cost, profit: net - cost, spent, left: net - cost - spent, pays, prods: [...prods.values()], staff: [...staff], credit: add(sales, s => s.due) };
+  return { count: sales.length, gross, refunds, vat, net, cost, profit: net - cost, spent, lost, vatIn, left: net - cost - spent - lost, pays, prods: [...prods.values()], staff: [...staff], credit: add(sales, s => s.due) };
 }
 
 export function dashboard(el) {
@@ -48,7 +48,7 @@ export function reports(el) {
   set(el, html`<div class="page"><div class="head"><h1>${t('Reports')}</h1><button type="button" class="btn" data-act="printPage">${icon('print')}${t('Print')}</button></div>
     <div class="filters"><div class="chips">${presets().map(([k, n]) => html`<button type="button" data-act="range" data-id="${k}" aria-pressed="${k === R.p}">${n}</button>`)}</div>
       <label>${t('From')}<input type="date" value="${R.from}" max="${R.to}" data-change="rng" data-k="from"></label><label>${t('To')}<input type="date" value="${R.to}" min="${R.from}" data-change="rng" data-k="to"></label></div>
-    <div class="cols"><section><h2>${t('Profit')}</h2><dl class="sum">${l(t('Sales, {n} invoices', { n: d.count }), fmt(d.gross))}${l(t('Returns'), neg(d.refunds))}${l(t('VAT'), neg(d.vat))}<hr>${l(t('Net sales without VAT'), fmt(d.net))}${l(t('Cost of goods'), neg(d.cost))}${l(t('Gross profit'), fmt(d.profit), 'tot')}${l(t('Expenses'), neg(d.spent))}<hr>${l(t('Net profit'), `${cur()} ${fmt(d.left)}`, `tot ${d.left < 0 ? 'bad' : ''}`)}</dl></section>
+    <div class="cols"><section><h2>${t('Profit')}</h2><dl class="sum">${l(t('Sales, {n} invoices', { n: d.count }), fmt(d.gross))}${l(t('Returns'), neg(d.refunds))}${l(t('VAT'), neg(d.vat))}<hr>${l(t('Net sales without VAT'), fmt(d.net))}${l(t('Cost of goods'), neg(d.cost))}${l(t('Gross profit'), fmt(d.profit), 'tot')}${l(t('Expenses'), neg(d.spent))}${d.lost ? l(d.lost > 0 ? t('Damaged, lost or missing goods') : t('Extra stock found'), neg(d.lost)) : ''}<hr>${l(t('Net profit'), `${cur()} ${fmt(d.left)}`, `tot ${d.left < 0 ? 'bad' : ''}`)}</dl>${tax().on || d.vat ? html`<h2>${t('VAT')}</h2><dl class="sum">${l(t('VAT on sales'), fmt(d.vat))}${l(t('VAT on purchases'), neg(d.vatIn))}<hr>${l(t('Difference'), fmt(d.vat - d.vatIn), 'tot')}</dl><p class="mut">${t('For your own check. The VAT return itself is made with your accountant.')}</p>` : ''}</section>
       <section><h2>${t('Money received')}</h2>${Object.keys(d.pays).length ? html`<dl class="sum">${Object.entries(d.pays).map(([m, v]) => l(methodName(m), fmt(v)))}<hr>${l(t('Total'), fmt(Object.values(d.pays).reduce((a, b) => a + b, 0)), 'tot')}</dl>` : html`<p class="mut">${t('No payments in these dates.')}</p>`}
         <h2>${t('By cashier')}</h2>${table([[t('Cashier')], [t('Invoices'), 'r'], [t('Total'), 'r']], d.staff.map(([n, v]) => html`<tr><td dir="auto">${n}</td><td class="r num">${v.n}</td><td class="r num">${fmt(v.total)}</td></tr>`), t('No sales in these dates.'))}</section></div>
     <h2>${t('Products sold')}</h2>${table([[t('Product')], [t('Quantity'), 'r'], [t('Net sales'), 'r'], [t('Profit'), 'r'], [t('Margin'), 'r opt']], d.prods.filter(p => p.qty || p.net).sort((a, b) => b.net - a.net).slice(0, 50).map(p => html`<tr><td dir="auto">${db.products.has(p.pid) ? pname(db.products.get(p.pid)) : p.name}</td><td class="r num">${fmtQty(p.qty)}</td><td class="r num">${fmt(p.net)}</td><td class="r num ${p.net < p.cost ? 'bad' : ''}">${fmt(p.net - p.cost)}</td><td class="r num opt">${p.net > 0 ? `${Math.round((p.net - p.cost) / p.net * 100)}%` : ''}</td></tr>`), t('No sales in these dates.'))}

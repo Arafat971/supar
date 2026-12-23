@@ -159,3 +159,12 @@ export function samples(seller, start = 1) {
   return [false, true].flatMap(standard => ['invoice', 'credit', 'debit'].map(type => ({ type, standard, buyer: standard ? buyer : null, ref: type === 'invoice' ? '' : 'SMP-0', reason: type === 'invoice' ? '' : 'Sample' })))
     .map((s, n) => ({ ...s, no: `SMP-${start + n}`, uuid: crypto.randomUUID(), ts: Date.now(), pay: 'cash', seller, rate: 15, vat: 300, lines: [{ name: 'Sample item', qty: 2, net: 2000 }] }));
 }
+
+/** Turns a sale or a return into the invoice that sign() expects. Line figures stay exactly as sold. */
+export function fromDoc(d, o) {
+  const lines = d.lines.map(l => ({ name: l.name, qty: l.qty, net: l.total - l.vat, vatex: l.zero ? l.vatex : '' })), net = d.total - d.vat, rest = net - lines.reduce((a, l) => a + l.net, 0);
+  if (d.shipping) lines.push({ name: 'Delivery / توصيل', qty: 1, net: rest });
+  const main = [...(d.payments || [])].sort((a, b) => b.amount - a.amount)[0];
+  return { no: d.no, uuid: o.uuid, ts: d.ts, type: d.saleId ? 'credit' : 'invoice', standard: o.standard, ref: d.saleNo || '', reason: d.reason || (d.saleId ? 'Returned goods' : ''),
+    pay: d.saleId ? d.method : main?.method || 'credit', seller: o.seller, buyer: o.buyer, rate: d.vatRate, vat: d.vat, icv: o.icv, pih: o.pih, lines };
+}

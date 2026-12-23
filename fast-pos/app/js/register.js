@@ -1,10 +1,10 @@
-import { db, all, commit, uid } from './db.js';
+import { db, all, commit, uid, till } from './db.js';
 import { fmt, plain, toMinor, drawer } from './core.js';
 import { html, modal, icon, actions, forms, field, fail, toast, closeAll, inputs, $ } from './ui.js';
 import { t } from './i18n.js';
-import { register, me, cur, when, methodName } from './session.js';
+import { register, me, cur, when, methodName, need } from './session.js';
 
-const figures = r => drawer(r, { sales: all('sales'), returns: all('returns'), expenses: all('expenses') });
+const figures = r => drawer(r, { sales: all('sales'), returns: all('returns'), expenses: all('expenses'), purchases: all('purchases') });
 export const amount = (v, label, { min = 0, empty } = {}) => {
   if (empty !== undefined && String(v ?? '').trim() === '') return empty;
   const m = toMinor(v);
@@ -19,7 +19,7 @@ export function openRegister() {
 }
 forms.openReg = async ({ opening }) => {
   if (register()) return closeAll();
-  await commit({ registers: [{ id: uid(), openedAt: Date.now(), by: me().name, opening: amount(opening, t('Cash in drawer')) }] });
+  await commit({ registers: [{ id: uid(), till: till(), openedAt: Date.now(), by: me().name, opening: amount(opening, t('Cash in drawer')) }] });
   closeAll(); document.dispatchEvent(new Event('fp:refresh')); toast(t('Shift is open'));
 };
 
@@ -33,6 +33,7 @@ export function regSummary(r) {
     ${Object.entries(d.by).map(([m, v]) => html`<div><dt>${methodName(m)}</dt><dd>${fmt(v)}</dd></div>`)}
     <div><dt>${t('Cash refunds')}</dt><dd>${d.refunds ? '−' : ''}${fmt(d.refunds)}</dd></div>
     <div><dt>${t('Cash expenses')}</dt><dd>${d.spent ? '−' : ''}${fmt(d.spent)}</dd></div>
+    ${d.suppliers ? html`<div><dt>${t('Cash paid to suppliers')}</dt><dd>−${fmt(d.suppliers)}</dd></div>` : ''}
     <hr><div class="tot"><dt>${t('Cash expected in drawer')}</dt><dd>${cur()} ${fmt(d.expected)}</dd></div>
     ${r.closedAt ? html`<div><dt>${t('Cash counted')}</dt><dd>${fmt(r.counted)}</dd></div><div class="tot ${r.counted - d.expected ? 'bad' : ''}"><dt>${t('Difference')}</dt><dd>${fmt(r.counted - d.expected)}</dd></div>${r.note ? html`<p>${r.note}</p>` : ''}` : ''}
   </dl>`;
@@ -63,6 +64,7 @@ forms.closeReg = async ({ counted, note }) => {
 };
 
 actions.expense = el => {
+  need('expenses');
   const e = el?.dataset.id && db.expenses.get(el.dataset.id);
   modal(e ? t('Edit expense') : t('Add expense'), html`<form data-form="expense"><input type="hidden" name="id" value="${e?.id || ''}">
     ${field(t('Amount'), 'amount', e ? plain(e.amount) : '', { num: true, required: true, autofocus: true })}
@@ -72,6 +74,7 @@ actions.expense = el => {
     <div class="acts"><button class="btn go">${t('Save')}</button></div></form>`, { size: 'sm' });
 };
 forms.expense = async (v, f) => {
+  need('expenses');
   const old = db.expenses.get(v.id);
   if (old?.registerId && db.registers.get(old.registerId)?.closedAt) fail(t('This expense belongs to a closed shift and cannot be changed.'));
   await commit({ expenses: [{ id: old?.id || uid(), ts: old?.ts || Date.now(), by: old?.by || me().name, amount: amount(v.amount, t('Amount'), { min: 1 }),

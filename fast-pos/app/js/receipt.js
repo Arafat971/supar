@@ -10,6 +10,7 @@ import { when, cur } from './session.js';
 const TITLES = {
   sale: ['Receipt', 'إيصال'], tax: ['Simplified tax invoice', 'فاتورة ضريبية مبسطة'],
   quote: ['Quotation', 'عرض سعر'], draft: ['Draft', 'مسودة'], hold: ['Held sale', 'فاتورة معلقة'],
+  std: ['Tax invoice', 'فاتورة ضريبية'], wait: ['Not a tax invoice yet: waiting for ZATCA', 'ليست فاتورة ضريبية بعد: بانتظار اعتماد الهيئة'],
   ret: ['Return receipt', 'إيصال مرتجع'], retTax: ['Credit note', 'إشعار دائن'],
 };
 const PAY = { cash: 'Cash / نقدي', card: 'Card / مدى', stcpay: 'STC Pay', bank: 'Bank / تحويل بنكي' };
@@ -29,7 +30,8 @@ export function receipt(doc) {
   const s = shop(), isRet = !!doc.saleId, final = isRet || doc.type === 'sale';
   // Uses the VAT details stored on the document, so an old receipt reprints exactly as issued.
   const taxed = final && doc.vatNo && validVatNo(doc.vatNo);
-  const [en, ar] = TITLES[isRet ? (taxed ? 'retTax' : 'ret') : doc.type === 'sale' ? (taxed ? 'tax' : 'sale') : doc.type];
+  const open = doc.z?.std && doc.z.status !== 'cleared' && doc.z.status !== 'reported'; // a business invoice is valid only after ZATCA has cleared it
+  const [en, ar] = TITLES[open ? 'wait' : doc.z?.std && !isRet ? 'std' : isRet ? (taxed ? 'retTax' : 'ret') : doc.type === 'sale' ? (taxed ? 'tax' : 'sale') : doc.type];
   const c = doc.customerId && db.customers.get(doc.customerId);
   const seller = doc.seller || s.name;
   return html`<article class="receipt" dir="ltr">
@@ -41,14 +43,14 @@ export function receipt(doc) {
     ${row('No.', 'رقم', doc.no)}${row('Date', 'التاريخ', when(doc.ts))}
     ${isRet ? row('For invoice', 'للفاتورة', doc.saleNo) : ''}
     ${doc.cashier ? row('Cashier', 'الكاشير', doc.cashier) : ''}
-    ${c ? row('Customer', 'العميل', c.name) : ''}${c?.vatNo ? row('Customer VAT', 'ضريبة العميل', c.vatNo) : ''}
+    ${c ? row('Customer', 'العميل', c.name) : ''}${c?.vatNo ? row('Customer VAT', 'ضريبة العميل', c.vatNo) : ''}${doc.z?.std && c ? html`<p dir="auto">${[c.building, c.street, c.district, c.city, c.postal].filter(Boolean).join(', ')}</p>` : ''}
     <table><thead><tr><th>Item<br>الصنف</th><th>Qty<br>الكمية</th><th>Total<br>المجموع</th></tr></thead><tbody>
     ${doc.lines.map(l => {
       const p = db.products.get(l.pid), nameAr = l.nameAr ?? p?.nameAr;
-      return html`<tr><td dir="auto">${l.name}${nameAr ? html`<br><span lang="ar">${nameAr}</span>` : ''}${l.price != null ? html`<small dir="ltr">${fmtQty(l.qty)} × ${fmt(l.price)}${l.lineDisc ? ` − ${fmt(l.lineDisc)}` : ''}</small>` : ''}${l.note ? html`<small dir="auto">${l.note}</small>` : ''}</td><td>${fmtQty(l.qty)}</td><td>${fmt(l.net ?? l.total)}</td></tr>`;
+      return html`<tr><td dir="auto">${l.name}${nameAr ? html`<br><span lang="ar">${nameAr}</span>` : ''}${l.price != null ? html`<small dir="ltr">${fmtQty(l.qty)} × ${fmt(l.price)}${l.lineDisc ? ` − ${fmt(l.lineDisc)}` : ''}</small>` : ''}${l.lineDisc && l.offer ? html`<small dir="auto">${l.offer.name}</small>` : ''}${l.note ? html`<small dir="auto">${l.note}</small>` : ''}</td><td>${fmtQty(l.qty)}</td><td>${fmt(l.net ?? l.total)}</td></tr>`;
     })}</tbody></table>
     ${!isRet && (doc.discount || doc.shipping) ? row('Subtotal', 'المجموع الفرعي', fmt(doc.subtotal)) : ''}
-    ${doc.discount ? row('Discount', 'الخصم', `−${fmt(doc.discount)}`) : ''}
+    ${doc.offer ? row(doc.offer.name, 'عرض', `−${fmt(doc.offer.amount)}`) : ''}${doc.discount - (doc.offer?.amount || 0) > 0 ? row('Discount', 'الخصم', `−${fmt(doc.discount - (doc.offer?.amount || 0))}`) : ''}
     ${doc.shipping ? row('Delivery', 'التوصيل', fmt(doc.shipping)) : ''}
     ${doc.vatNo || doc.vat ? html`${row('Total excl. VAT', 'الإجمالي بدون الضريبة', fmt(doc.total - doc.vat))}${row(`VAT ${doc.vatRate}%`, 'ضريبة القيمة المضافة', fmt(doc.vat))}` : ''}
     ${row(isRet ? 'Refund total' : 'Total', isRet ? 'إجمالي المرتجع' : 'الإجمالي', `${s.currency} ${fmt(doc.total)}`, 'big')}
@@ -56,26 +58,28 @@ export function receipt(doc) {
       ${doc.change ? row('Change', 'الباقي للعميل', fmt(doc.change)) : ''}
       ${doc.due ? row('Balance due', 'المبلغ المتبقي', fmt(doc.due), 'big') : ''}` : ''}
     ${isRet && doc.paidOut !== doc.total ? html`${row('Taken off balance', 'خصم من الرصيد', fmt(doc.total - doc.paidOut))}${row('Paid back', 'المدفوع للعميل', fmt(doc.paidOut))}` : ''}
-    ${taxed ? qrSvg(zatcaQr({ seller, vatNo: doc.vatNo, ts: doc.ts, total: doc.total, vat: doc.vat })) : ''}
+    ${taxed && !open ? qrSvg(doc.z?.qr || zatcaQr({ seller, vatNo: doc.vatNo, ts: doc.ts, total: doc.total, vat: doc.vat })) : ''}
+    ${doc.reason ? row('Reason', 'السبب', doc.reason) : ''}
     ${doc.note ? html`<p dir="auto">${doc.note}</p>` : ''}
     ${s.footer ? html`<p class="foot" dir="auto">${s.footer}</p>` : ''}
   </article>`;
 }
 
-export function print(doc) {
-  const w = shop().paper;
+export function printBox(cls, page, content) {
   let st = $('#page-size'); if (!st) { st = document.createElement('style'); st.id = 'page-size'; document.head.append(st); }
-  st.textContent = w === 'a4' ? '@page{size:A4;margin:14mm}' : `@page{size:${w}mm auto;margin:0}`;
-  const box = $('#print'); box.className = `p${w}`; set(box, receipt(doc));
+  st.textContent = `@page{${page}}`;
+  const box = $('#print'); box.className = cls; set(box, content);
   const imgs = [...box.querySelectorAll('img')].map(i => i.decode().catch(() => {}));
   return Promise.all(imgs).then(() => window.print());
 }
+export function print(doc) { const w = shop().paper; return printBox(`p${w}`, w === 'a4' ? 'size:A4;margin:14mm' : `size:${w}mm auto;margin:0`, receipt(doc)); }
 
 let shown;
 export function showReceipt(doc, { fresh = false, extra = '' } = {}) {
   shown = doc;
   const d = modal(fresh ? t('Sale complete') : doc.no, html`
     ${fresh && doc.change ? html`<div class="change"><span>${t('Change to give')}</span><b>${cur()} ${fmt(doc.change)}</b></div>` : ''}
+    ${doc.z?.std && doc.z.status === 'pending' ? html`<div class="result warn"><span>${t('ZATCA has not approved this yet. Do not hand it over as a tax invoice: open it again in Sales when the internet is back.')}</span></div>` : doc.z?.status === 'rejected' ? html`<div class="result bad"><span>${t('Refused by ZATCA')}: ${(doc.z.msgs || []).join(' ')}</span></div>` : ''}
     <div class="paper">${receipt(doc)}</div>`, { size: 'rc', foot: html`${extra}
       <button type="button" class="btn" data-act="whatsapp">${icon('phone')}WhatsApp</button>
       <button type="button" class="btn ${fresh ? '' : 'go'}" data-act="print">${icon('print')}${t('Print')}</button>
