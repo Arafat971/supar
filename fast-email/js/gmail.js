@@ -3,9 +3,12 @@
 
 import { randomInt } from './mail.js';
 
-/** @returns {string} the name without dots or tag, or '' if this is not a Gmail address */
+/**
+ * The domain is required: a bare name is easily a shortened one, which belongs to a stranger.
+ * @returns {string} the name without dots or tag, or '' if this is not a full Gmail address
+ */
 export function gmailName(text) {
-  const [name, domain = 'gmail.com', extra] = text.trim().toLowerCase().split('@');
+  const [name, domain = '', extra] = text.trim().toLowerCase().split('@');
   if (extra !== undefined || !/^(gmail|googlemail)\.com$/.test(domain)) return '';
   const plain = name.split('+')[0].replaceAll('.', '');
   return /^[a-z0-9]{5,30}$/.test(plain) ? plain : '';
