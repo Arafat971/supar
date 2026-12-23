@@ -420,15 +420,10 @@ WhatsApp number for payments|رقم واتساب للدفع|পেমেন্�
 With the country code, for example 966500000000. Shops see it when they renew.|مع رمز الدولة، مثل 966500000000. يظهر للمتاجر عند التجديد.|দেশের কোডসহ, যেমন 966500000000। মেয়াদ বাড়ানোর সময় দোকান এটি দেখবে।
 Wrong email or password.|البريد أو كلمة المرور غير صحيحة.|ইমেইল বা পাসওয়ার্ড ভুল।
 This email already has an account. Sign in.|لهذا البريد حساب بالفعل. سجّل الدخول.|এই ইমেইলে আগেই অ্যাকাউন্ট আছে। সাইন ইন করুন।
-Choose a stronger password.|اختر كلمة مرور أقوى.|আরও শক্ত পাসওয়ার্ড দিন।
-Open the link in the email we sent you, then sign in.|افتح الرابط في البريد الذي أرسلناه إليك ثم سجّل الدخول.|আমাদের পাঠানো ইমেইলের লিংকটি খুলুন, তারপর সাইন ইন করুন।
-Too many emails were sent. Try again in an hour.|أُرسلت رسائل كثيرة. حاول بعد ساعة.|অনেক ইমেইল পাঠানো হয়েছে। এক ঘণ্টা পর চেষ্টা করুন।
 Too many tries. Wait a few minutes.|محاولات كثيرة. انتظر بضع دقائق.|অনেকবার চেষ্টা হয়েছে। কয়েক মিনিট অপেক্ষা করুন।
 Check the email address.|تحقق من البريد الإلكتروني.|ইমেইল ঠিকানাটি দেখুন।
 This account is not the admin of FAST POS.|هذا الحساب ليس مدير FAST POS.|এই অ্যাকাউন্ট FAST POS-এর অ্যাডমিন নয়।
 One account can have at most 10 shops.|الحد الأقصى للحساب الواحد 10 متاجر.|এক অ্যাকাউন্টে সর্বোচ্চ ১০টি দোকান।
-Choose a password that is different from the old one.|اختر كلمة مرور مختلفة عن القديمة.|আগেরটির থেকে আলাদা পাসওয়ার্ড দিন।
-New accounts are closed at the moment.|إنشاء الحسابات مغلق حالياً.|এখন নতুন অ্যাকাউন্ট খোলা বন্ধ আছে।
 Your sign-in has ended. Sign in again.|انتهت جلستك. سجّل الدخول مرة أخرى.|সাইন ইনের মেয়াদ শেষ। আবার সাইন ইন করুন।
 The server did not accept this. Try again.|لم يقبل الخادم هذا الطلب. حاول مرة أخرى.|সার্ভার এটি নেয়নি। আবার চেষ্টা করুন।
 The server could not be reached. Check the internet and try again.|تعذر الوصول إلى الخادم. تحقق من الإنترنت وحاول مرة أخرى.|সার্ভারে পৌঁছানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।
@@ -473,10 +468,14 @@ At least 8 characters.|8 أحرف على الأقل.|অন্তত ৮টি �
 I already have an account|لدي حساب بالفعل|আমার অ্যাকাউন্ট আছে
 Create account|إنشاء حساب|অ্যাকাউন্ট খুলুন
 Forgot password?|نسيت كلمة المرور؟|পাসওয়ার্ড ভুলে গেছেন?
-Check your email|تحقق من بريدك|আপনার ইমেইল দেখুন
-We sent a link to {x}. Open it to finish making the account.|أرسلنا رابطاً إلى {x}. افتحه لإكمال إنشاء الحساب.|{x} ঠিকানায় একটি লিংক পাঠানো হয়েছে। অ্যাকাউন্ট শেষ করতে সেটি খুলুন।
-Send the link|إرسال الرابط|লিংক পাঠান
-If this email has an account, a link is on its way.|إن كان لهذا البريد حساب فسيصلك رابط.|এই ইমেইলে অ্যাকাউন্ট থাকলে একটি লিংক যাচ্ছে।
+Contact FAST POS and say the email of your account. You will get a new password.|تواصل مع FAST POS واذكر بريد حسابك، وستحصل على كلمة مرور جديدة.|FAST POS-এ যোগাযোগ করে আপনার অ্যাকাউন্টের ইমেইল বলুন। নতুন পাসওয়ার্ড পাবেন।
+Change password|تغيير كلمة المرور|পাসওয়ার্ড বদলান
+Make the admin account|أنشئ حساب المدير|অ্যাডমিন অ্যাকাউন্ট খুলুন
+The first account made here owns FAST POS. Make it before you share this address.|أول حساب يُنشأ هنا يملك FAST POS. أنشئه قبل أن تنشر هذا العنوان.|এখানে প্রথম যে অ্যাকাউন্ট খোলা হবে, সেটিই FAST POS-এর মালিক। ঠিকানাটি কাউকে দেওয়ার আগে খুলুন।
+Give a new password|إعطاء كلمة مرور جديدة|নতুন পাসওয়ার্ড দিন
+Give {x} a new password?|إعطاء {x} كلمة مرور جديدة؟|{x}-কে নতুন পাসওয়ার্ড দেবেন?
+The old password stops working. Linked tills keep selling.|تتوقف كلمة المرور القديمة. تستمر الصناديق المرتبطة في البيع.|আগের পাসওয়ার্ড আর কাজ করবে না। যুক্ত ডিভাইসে বিক্রি চলবে।
+Send it to the owner of {x}. It is not shown again.|أرسلها إلى مالك {x}. لن تظهر مرة أخرى.|{x}-এর মালিককে পাঠিয়ে দিন। এটি আর দেখানো হবে না।
 New password|كلمة مرور جديدة|নতুন পাসওয়ার্ড
 The password was changed|تم تغيير كلمة المرور|পাসওয়ার্ড বদলানো হয়েছে
 This shop has no data yet. Finish setting it up on the first device.|لا توجد بيانات لهذا المتجر بعد. أكمل إعداده على الجهاز الأول.|এই দোকানে এখনো কোনো ডাটা নেই। প্রথম ডিভাইসে সেটআপ শেষ করুন।
@@ -606,7 +605,6 @@ Print at most {n} labels at a time.|اطبع {n} ملصق كحد أقصى في �
 Make your shop, or open it here|أنشئ متجرك أو افتحه هنا|নতুন দোকান খুলুন, অথবা আপনার দোকান এখানে চালু করুন
 Which shop?|أي متجر؟|কোন দোকান?
 Add another shop|إضافة متجر آخر|আরেকটি দোকান যোগ করুন
-This link has expired. Ask for a new one.|انتهت صلاحية هذا الرابط. اطلب رابطاً جديداً.|এই লিংকের মেয়াদ শেষ। নতুন লিংক নিন।
 Offers|العروض|অফার
 {n}% off|خصم {n}%|{n}% ছাড়
 {x} off|خصم {x}|{x} ছাড়

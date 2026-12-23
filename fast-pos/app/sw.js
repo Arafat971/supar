@@ -1,5 +1,5 @@
 // Keeps the till working when the internet drops. Network first, so a new version shows up as soon as there is a connection.
-const CACHE = 'fast-pos-v3';
+const CACHE = 'fast-pos-v4';
 const FILES = ['./', 'manifest.json', 'css/base.css', 'css/app.css', 'vendor/qrcode.mjs', 'vendor/noble.mjs',
   ...['api', 'barcode', 'buying', 'camera', 'cloud', 'config', 'core', 'count', 'db', 'demo', 'fatoora', 'i18n', 'icons', 'labels', 'lines', 'main', 'merge', 'offers', 'people', 'pos', 'receipt', 'register', 'reports', 'sales', 'session', 'settings', 'stock', 'theme', 'ui', 'zatca'].map(f => `js/${f}.js`),
   ...['banana', 'bread', 'chips', 'dates', 'eggs', 'laban', 'oil', 'rice', 'tea', 'water'].map(f => `img/${f}.webp`), 'img/icon.svg',

@@ -5,13 +5,13 @@ Point of sale for small shops. Plain HTML, CSS and JavaScript modules: no build 
 - `index.html`: public landing page
 - `app/`: the POS
 - `app/admin.html`: panel of the owner of FAST POS (shops, subscriptions, prices)
-- `api/zatca.mjs`: Vercel function that passes requests to ZATCA, which browsers cannot call
-- `db/schema.sql`: the online database
-- `tests/`: `node --test fast-pos/tests/*.test.mjs` (the database tests need `@electric-sql/pglite`; without it they are skipped)
+- `server/`: the Cloudflare Worker with the online database (`cloud.mjs`: tables and every function, `worker.mjs`: addresses)
+- `api/zatca.mjs`: passes requests to ZATCA, which browsers cannot call; used by the Worker and by Vercel
+- `tests/`: `node --test fast-pos/tests/*.test.mjs`
 
-Run it: `python3 -m http.server 4173 --directory fast-pos`, then open `http://localhost:4173/`. It needs https or localhost.
+Run it: `node fast-pos/tests/local.mjs`, then open `http://localhost:4180/` (Node 22, nothing to install). `npx wrangler dev` in this folder runs the same on Cloudflare's own engine.
 
-Live: https://fast-pos-kohl.vercel.app/ (Vercel project `fast-pos`, root directory `fast-pos`, settings in `vercel.json` here). FUN PLACE is a separate Vercel project.
+The old address https://fast-pos-kohl.vercel.app/ (`vercel.json`) has no database: there the app works on one device and hides the online parts. FUN PLACE is a separate Vercel project.
 
 ## Where things are
 
@@ -30,16 +30,19 @@ Live: https://fast-pos-kohl.vercel.app/ (Vercel project `fast-pos`, root directo
 
 When you add a file under `app/`, add it to the list in `app/sw.js` so it works offline.
 
-## Going online
+## Putting it online
 
-The online parts (accounts, several tills, subscription, admin panel) are built but switched off until there is a database:
+Cloudflare's free plan is enough to start, needs no card and does not forbid business use.
 
-1. Make a Supabase project used only for FAST POS and run `db/schema.sql` once.
-2. In Authentication, set the site URL to the address of `/app/` and add `/app/admin.html` to the redirect URLs. Set up an SMTP sender: the built-in one sends only a few emails an hour.
-3. Put the project URL and the publishable key in `app/js/config.js` and deploy. Both are public by design; the database is closed except for the functions in the schema.
-4. Sign up in the app with the owner's email, then run the last line of `db/schema.sql` to make that account the admin.
+1. In the Cloudflare dashboard: Workers & Pages, Create application, GitHub, this repository.
+2. Project name `fast-pos`, root directory `fast-pos`, no build command, deploy command `npx wrangler deploy`, and the branch to publish. The database (D1) is made on the first deploy and its tables on the first request.
+3. Open `/app/admin.html` at once and make an account: the first one there becomes the admin. Then set the prices and the WhatsApp number.
 
-To try all of this without Supabase: `node fast-pos/tests/local-cloud.mjs`.
+After that every push to that branch is published. Do not rename the Worker or remove its `DB` binding: that would start with an empty database.
+
+Free limits (December 2026): 100,000 requests and 100,000 written rows a day, 500 MB for the database. When a limit is reached, tills keep selling and send later. A database can be put back to any minute of the last 7 days (Cloudflare calls it Time Travel).
+
+No emails are sent. A shop owner who forgets the password gets a new one from the admin panel. If the admin forgets theirs, run `update users set admin = 0` in the D1 console and make the admin account again.
 
 Each till holds its own key. Changes go to an outbox, are pushed when there is internet, and two changes to the same row are merged (`merge.js`). The server refuses new data three days after a subscription ends; the shop can still see its own data on the device.
 
@@ -49,7 +52,7 @@ The private key is made on the till and stays there, and the receipt is signed t
 
 ## Limits
 
-- Until the database is connected, data lives in one browser on one device. Clearing browser data erases the shop unless there is a backup file (Settings, Data).
+- Without an online account, data lives in one browser on one device. Clearing browser data erases the shop unless there is a backup file (Settings, Data).
 - Staff PINs and permissions separate roles on screen. They are not protection against someone who controls the computer.
 - Card and STC Pay are recorded, not charged: there is no terminal integration.
 - Subscriptions are extended by hand in the admin panel: there is no payment gateway.

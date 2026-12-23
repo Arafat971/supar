@@ -264,3 +264,4 @@ details{margin-block-end:12px}summary{cursor:pointer;font-weight:500;padding-blo
   .label small{font-size:2.3mm;color:#000;white-space:nowrap;flex:none}.label svg{inline-size:100%;flex:1 1 0;min-block-size:5mm;margin-block:.8mm .4mm}
   .label .code{font-size:2.5mm;letter-spacing:.2mm;font-variant-numeric:tabular-nums;flex:none}.label strong{font-size:min(4mm,calc(var(--lh)*.16));flex:none}
 }
+[data-busy] .btn{opacity:.55;cursor:progress}

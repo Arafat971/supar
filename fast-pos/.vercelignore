@@ -1,3 +1,6 @@
 tests
+server
 README.md
-db
+wrangler.jsonc
+.assetsignore
+_headers

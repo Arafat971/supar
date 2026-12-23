@@ -5,7 +5,7 @@ import { fmt, dayKey } from './core.js';
 import { html, icon, $, $$, set, actions, forms, modal, field, fail, toast, table, closeAll, confirmBox } from './ui.js';
 import { t } from './i18n.js';
 import { needAdmin, isAdmin, when, signOut } from './session.js';
-import { configured, session, rpc, ask, signInEmail, signUp, forgot, newPassword, ServerError } from './api.js';
+import { configured, session, rpc, ask, signInEmail, signUp, newPassword, ServerError } from './api.js';
 
 const DAY = 864e5;
 const me = () => db.device.get('cloud');
@@ -26,15 +26,15 @@ async function round() {
       if (r.rows.length) await exclusive(() => applyRemote(r.rows, merge3, c)); else await commit({ device: [c] });
     } while (r.more);
     if (r.blocked) break;
-    // At most 200 rows or about 1.5 MB at a time.
+    // At most 200 rows or about 500 KB at a time.
     const out = []; let size = 0;
     for (const o of all('outbox').slice(0, 200)) {
       const i = o.id.indexOf('/'), store = o.id.slice(0, i), id = o.id.slice(i + 1), data = (db[store] ? db[store].get(id) : await readDoc(id)) || null;
-      size += JSON.stringify(data).length; if (out.length && size > 15e5) break;
+      size += JSON.stringify(data).length; if (out.length && size > 5e5) break;
       out.push({ id: o.id, mark: o.mark, data, row: { store, id, data } });
     }
     if (!out.length) break;
-    const p = await rpc('till_push', { till_key: c.key, since: c.seq, changes: out.map(x => x.row) }, bare);
+    const p = await rpc('till_push', { till_key: c.key, since: c.seq, changes: JSON.stringify(out.map(x => x.row)) }, bare);
     if (p.refused) { await commit({ device: [{ ...me(), ...pick(p) }] }); break; }
     if (!p.retry) await acknowledge(out, { ...me(), ...pick(p), seq: p.seq });
   }
@@ -49,7 +49,7 @@ export function sync() {
       if (e instanceof ServerError && e.code === 'removed') { bad = 'removed'; await commit({ device: [{ ...me(), state: 'removed' }] }); } else { bad = e instanceof ServerError ? 'server' : 'offline'; wait = Math.min(300, (wait || 15) * 2); console.info('sync:', e.message); }
     }
     running = null; tell(); if (before !== bad) refresh();
-    if (linked() && bad !== 'removed') timer = setTimeout(sync, (bad ? wait : 45) * 1000);
+    if (linked() && bad !== 'removed') timer = setTimeout(sync, (bad ? wait : 60) * 1000);
     return !bad;
   })();
   return running;
@@ -94,13 +94,11 @@ export const accountForm = (then, create = false) => { after = then; making = cr
 actions.acMode = el => { const f = el.closest('form'); f.outerHTML = accountForm(after, !making).toString(); };
 forms.account = async v => {
   const email = v.email.trim().toLowerCase(); if (v.password.length < 8) fail(t('At least 8 characters.'));
-  if (making && !await signUp(email, v.password)) return modal(t('Check your email'), html`<p>${t('We sent a link to {x}. Open it to finish making the account.', { x: email })}</p>`, { size: 'sm' });
-  if (!making) await signInEmail(email, v.password);
-  session.email = email; await after();
+  await (making ? signUp : signInEmail)(email, v.password); await after();
 };
-actions.acForgot = () => modal(t('Forgot password?'), html`<form data-form="forgot">${emailField()}<div class="acts"><button class="btn go">${t('Send the link')}</button></div></form>`, { size: 'sm' });
-forms.forgot = async v => { await forgot(v.email.trim().toLowerCase()); closeAll(); toast(t('If this email has an account, a link is on its way.')); };
-export const askPassword = () => modal(t('New password'), html`<form data-form="newPw">${field(t('New password'), 'password', '', { type: 'password', required: true, max: 72, attrs: 'minlength="8"', hint: t('At least 8 characters.') })}<div class="acts"><button class="btn go">${t('Save')}</button></div></form>`, { size: 'sm' });
+const whatsapp = (contact, words) => { const n = String(contact || '').replace(/\D/g, ''); return n ? html`<a class="btn go" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent(words)}">${icon('phone')}WhatsApp</a>` : ''; };
+actions.acForgot = async () => { const p = await ask(() => rpc('platform_info', {}, bare)); modal(t('Forgot password?'), html`<p>${t('Contact FAST POS and say the email of your account. You will get a new password.')}</p>${whatsapp(p.contact, 'FAST POS: new password')}`, { size: 'sm' }); };
+actions.acPassword = () => modal(t('New password'), html`<form data-form="newPw">${field(t('New password'), 'password', '', { type: 'password', required: true, max: 72, attrs: 'minlength="8"', hint: t('At least 8 characters.') })}<div class="acts"><button class="btn go">${t('Save')}</button></div></form>`, { size: 'sm' });
 forms.newPw = async v => { if (v.password.length < 8) fail(t('At least 8 characters.')); await newPassword(v.password); closeAll(); toast(t('The password was changed')); };
 
 /* ---------- linking ---------- */
@@ -134,16 +132,16 @@ export function section() {
 actions.goOnline = () => { needAdmin(); closeAll(); modal(t('Put this shop online'), session.token ? html`<p>${session.email}</p><button type="button" class="btn go" data-act="goOnline2">${t('Put this shop online')}</button>` : accountForm(actions.goOnline2, true), { size: 'sm' }); };
 actions.goOnline2 = async () => { needAdmin(); await putOnline(shop().name); closeAll(); refresh(); toast(db.outbox.size ? t('The shop is online. The rest is being sent.') : t('Everything is saved online')); };
 actions.renew = async () => {
-  const p = await ask(() => rpc('platform_info', {}, bare)), n = String(p.contact || '').replace(/\D/g, ''), c = me();
+  const p = await ask(() => rpc('platform_info', {}, bare)), c = me();
   modal(t('Renew'), html`${p.month || p.year ? html`<dl class="sum">${p.month ? html`<div><dt>${t('One month')}</dt><dd>SAR ${fmt(p.month)}</dd></div>` : ''}${p.year ? html`<div><dt>${t('One year')}</dt><dd>SAR ${fmt(p.year)}</dd></div>` : ''}</dl>` : ''}
-    <p>${n ? t('Send a message to pay. Your subscription is extended as soon as the payment is confirmed.') : t('Contact FAST POS to pay. Your subscription is extended as soon as the payment is confirmed.')}</p>${n ? html`<a class="btn go" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent(`FAST POS\n${shop().name}\n${c.shop}`)}">${icon('phone')}WhatsApp</a>` : ''}`, { size: 'sm' });
+    <p>${p.contact ? t('Send a message to pay. Your subscription is extended as soon as the payment is confirmed.') : t('Contact FAST POS to pay. Your subscription is extended as soon as the payment is confirmed.')}</p>${whatsapp(p.contact, `FAST POS\n${shop().name}\n${c.shop}`)}`, { size: 'sm' });
 };
 actions.devices = async () => {
   needAdmin(); closeAll();
   if (!session.token) return modal(t('Sign in'), accountForm(actions.devices), { size: 'sm' });
   const s = (await account()).shops.find(x => x.id === me().shop); if (!s) { session.token = ''; fail(t('This account does not own this shop. Sign in with the account that made it.')); }
   modal(t('Devices'), html`${table([[t('Till')], [t('Device')], [t('Last seen')], ['']], s.tills.map(d => html`<tr><td>${d.n}</td><td>${d.label}${d.n === me().till ? html` <span class="tag">${t('This device')}</span>` : ''}</td><td>${when(d.seen)}</td><td class="r">${d.n === me().till ? '' : html`<button type="button" class="link" data-act="rmTill" data-n="${d.n}">${t('Remove')}</button>`}</td></tr>`))}
-    <p class="mut">${t('To add a device, open FAST POS on it and sign in with {x}.', { x: session.email })}</p>`);
+    <p class="mut">${t('To add a device, open FAST POS on it and sign in with {x}.', { x: session.email })}</p><button type="button" class="link" data-act="acPassword">${t('Change password')}</button>`);
 };
 actions.rmTill = async el => {
   if (!await confirmBox(t('Remove till {n}?', { n: el.dataset.n }), t('It can no longer sell or see new data. Sales it has not sent yet will be lost, so let it finish first.'), t('Remove'))) return;

@@ -1,4 +1,5 @@
 import { lang, setLang } from './app/js/i18n.js';
+import { CLOUD } from './app/js/config.js';
 // English is the text already in index.html; the choice is shared with the app.
 const T = {
   ar: { open: 'افتح نقطة البيع', h1a: 'امسح الباركود.', h1b: 'اقبض المبلغ.', h1c: 'اطبع الإيصال.', lead: 'يدير FAST POS متجرك من المتصفح: المبيعات والمخزون والبيع الآجل وإيصالات بالعربية والإنجليزية.',
@@ -10,7 +11,14 @@ const T = {
     d1: 'ড্রয়ার খোলা থেকে বন্ধ পর্যন্ত', s1: 'শিফট খুলুন', s1t: 'সকালে একবার ক্যাশ গুনে নিন।', s2: 'বিক্রি করুন', s2t: 'স্ক্যানার বা ফোনের ক্যামেরায় স্ক্যান করুন, অথবা ট্যাপ করুন। অফার ও কুপন নিজে থেকেই বসে। ক্যাশ ও কার্ডে ভাগ করে নিন, অথবা চেনা কাস্টমারকে বাকিতে দিন।', s3: 'মাল তুলুন', s3t: 'সাপ্লায়ার যা আনলেন আর তার কত টাকা বাকি রইল লিখুন। বারকোড স্টিকার প্রিন্ট করুন, দরকার হলে তাক গুনে মেলান।', s4: 'বাকি আদায় ও ফেরত', s4t: 'পুরোনো বাকির টাকা নিন। পণ্য ফেরত এলে ইনভয়েস থেকেই টাকার হিসাব হয়।', s5: 'শিফট বন্ধ করুন', s5t: 'ড্রয়ারে যত থাকার কথা তার সঙ্গে মেলান, তারপর দিনের লাভ দেখুন।',
     o1: 'আপনার ডেটা আপনার ডিভাইসেই থাকে', o1t: 'বিক্রির তথ্য এই কম্পিউটারের ব্রাউজারে সেভ হয়, তাই ইন্টারনেট চলে গেলেও বিক্রি চলে। এর মানে দুটি কম্পিউটার একই ডেটা দেখে না। নিয়মিত ব্যাকআপ ডাউনলোড করে অন্য কোথাও রাখুন।' },
 };
+// Where online accounts are on, the last section says something else.
+const ONLINE = {
+  en: ['Sells offline, saved online', 'Every sale is saved on the device first, so the till keeps working when the internet drops. With your account it is then kept online, and several tills share the same products, stock and customers.'],
+  ar: ['يبيع دون إنترنت ويحفظ على الخادم', 'تُحفظ كل عملية بيع على الجهاز أولاً، فيستمر البيع عند انقطاع الإنترنت. ثم تُحفظ في حسابك على الخادم، وتتشارك عدة صناديق المنتجات والمخزون والعملاء.'],
+  bn: ['অফলাইনে বিক্রি, অনলাইনে সেভ', 'প্রতিটি বিক্রি আগে ডিভাইসে সেভ হয়, তাই ইন্টারনেট চলে গেলেও বিক্রি চলে। এরপর আপনার অ্যাকাউন্টে অনলাইনে জমা থাকে, আর কয়েকটি ডিভাইস একই পণ্য, স্টক ও কাস্টমার দেখে।'],
+};
 const els = [...document.querySelectorAll('[data-t]')], en = new Map(els.map(e => [e, e.textContent]));
+if (CLOUD.url) for (const [l, [h, p]] of Object.entries(ONLINE)) if (l === 'en') els.forEach(e => { if (e.dataset.t === 'o1') en.set(e, h); if (e.dataset.t === 'o1t') en.set(e, p); }); else Object.assign(T[l], { o1: h, o1t: p });
 function draw() {
   const l = lang();
   els.forEach(e => { e.textContent = T[l]?.[e.dataset.t] ?? en.get(e); });

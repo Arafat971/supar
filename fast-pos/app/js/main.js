@@ -1,5 +1,5 @@
 import { open, db, all, commit, shop, uid, onRemoteChange, replaceAll } from './db.js';
-import { html, icon, MARK, $, $$, set, actions, forms, field, check, fail, wire, closeAll, toast } from './ui.js';
+import { html, icon, MARK, $, $$, set, actions, forms, field, check, fail, wire, closeAll } from './ui.js';
 import { t, lang, setLang } from './i18n.js';
 import { langs } from './theme.js';
 import { me, signIn, signOut, isAdmin, can, pinHash } from './session.js';
@@ -17,7 +17,7 @@ import { stockCheck } from './count.js';
 import { offers } from './offers.js';
 import * as cloud from './cloud.js';
 import * as fatoora from './fatoora.js';
-import { configured, session, fromLink } from './api.js';
+import { configured, session } from './api.js';
 
 // name: [icon, label, screen, permission]; 'admin' is for admins only.
 const ROUTES = {
@@ -133,8 +133,7 @@ const tick = () => { const c = $('#clock'); if (c) c.textContent = new Date().to
   onRemoteChange(() => { if (!shop() || !me() || !$('#main')) draw(); else if (!$('dialog[open]') && !['settings', 'check'].includes(document.body.dataset.route) && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) route(); });
   document.addEventListener('fp:notice', notices);
   setInterval(tick, 15000); setInterval(notices, 6e4);
-  const how = configured() ? fromLink() : ''; draw();
+  draw();
   cloud.start(); fatoora.start();
-  if (how === 'recovery') cloud.askPassword(); else if (how === 'error') toast(t('This link has expired. Ask for a new one.'), 'bad'); else if (how && !shop()) enter().catch(e => toast(e.message, 'bad'));
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
