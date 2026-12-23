@@ -32,6 +32,7 @@ const STRINGS = {
     checking: 'Checking…',
     keeps_1h: 'Emails are deleted after about 1 hour',
     keeps_7d: 'Emails are kept for up to 7 days',
+    keeps_24h: 'This address and its emails last 24 hours',
     alertsOn: 'Alerts on',
     alertsOff: 'Alert me',
     alertsBlocked: 'Notifications are blocked. Allow them for this site in your browser settings.',
@@ -41,6 +42,7 @@ const STRINGS = {
     err_busy: 'Too many requests. Wait a minute, then try again.',
     err_server: 'The mail server had a problem. Try again in a moment.',
     err_gone: 'This email is no longer available.',
+    err_expired: 'This Gmail address has run out after 24 hours. Make a new one.',
     err_taken: 'That address is already taken. Try another name.',
     err_invalid:
       'Use 3 to 30 characters: a–z, 0–9, dot, dash or underscore. Start and end with a letter or number.',
@@ -71,6 +73,14 @@ const STRINGS = {
     changed: 'Your new address is ready',
     refused: 'A website refused this address?',
     refusedLink: 'Make a Gmail address',
+    sharedTitle: 'New Gmail address',
+    sharedText:
+      'Get a new @gmail.com address with its own inbox here in FAST EMAIL. Sign-up codes sent to it arrive in that inbox. You need no password and no Gmail account.',
+    sharedMake: 'New Gmail address',
+    sharedMaking: 'Making it…',
+    sharedNote:
+      'The address works for 24 hours. After two weeks someone else may get it, so don’t use it for an account you want to keep. All these addresses belong to one Gmail mailbox, so a website may say the email is already in use. The owner of FAST EMAIL can read that mailbox.',
+    ownTitle: 'Or use your own Gmail',
     gmailTitle: 'Gmail address for more websites',
     gmailText:
       'Some websites refuse temporary emails. Type your own full Gmail address to get new versions of it. This doesn’t make a new Gmail account, so there is no new password. Emails arrive in your own Gmail, not in FAST EMAIL.',
@@ -138,6 +148,7 @@ const STRINGS = {
     checking: 'দেখা হচ্ছে…',
     keeps_1h: 'প্রায় ১ ঘণ্টা পর ইমেইল মুছে যায়',
     keeps_7d: 'ইমেইল সর্বোচ্চ ৭ দিন থাকে',
+    keeps_24h: 'এই ঠিকানা আর এর ইমেইল ২৪ ঘণ্টা থাকে',
     alertsOn: 'নোটিফিকেশন চালু',
     alertsOff: 'আমাকে জানান',
     alertsBlocked: 'নোটিফিকেশন বন্ধ করা আছে। ব্রাউজারের সেটিংস থেকে এই সাইটের জন্য চালু করুন।',
@@ -147,6 +158,7 @@ const STRINGS = {
     err_busy: 'অনেক বেশি অনুরোধ হয়েছে। এক মিনিট পর আবার চেষ্টা করুন।',
     err_server: 'মেইল সার্ভারে সমস্যা হয়েছে। একটু পর আবার চেষ্টা করুন।',
     err_gone: 'এই ইমেইলটি আর নেই।',
+    err_expired: 'এই Gmail ঠিকানার ২৪ ঘণ্টা শেষ। নতুন একটি বানান।',
     err_taken: 'এই ঠিকানা আগেই নেওয়া হয়েছে। অন্য নাম দিন।',
     err_invalid:
       '৩ থেকে ৩০ অক্ষর দিন: a–z, 0–9, ডট, ড্যাশ বা আন্ডারস্কোর। শুরু আর শেষে ইংরেজি অক্ষর বা সংখ্যা থাকতে হবে।',
@@ -177,6 +189,14 @@ const STRINGS = {
     changed: 'আপনার নতুন ঠিকানা প্রস্তুত',
     refused: 'কোনো ওয়েবসাইট এই ঠিকানা নিচ্ছে না?',
     refusedLink: 'Gmail ঠিকানা বানান',
+    sharedTitle: 'নতুন Gmail ঠিকানা',
+    sharedText:
+      'নতুন একটি @gmail.com ঠিকানা নিন, FAST EMAIL-এই তার আলাদা ইনবক্স থাকবে। এই ঠিকানায় পাঠানো OTP সেই ইনবক্সে আসবে। পাসওয়ার্ড বা Gmail অ্যাকাউন্ট লাগবে না।',
+    sharedMake: 'নতুন Gmail ঠিকানা',
+    sharedMaking: 'বানানো হচ্ছে…',
+    sharedNote:
+      'ঠিকানাটি ২৪ ঘণ্টা চলে। দুই সপ্তাহ পর এটি অন্য কেউ পেতে পারে, তাই যে অ্যাকাউন্ট রেখে দিতে চান, তাতে এটি দেবেন না। সব ঠিকানা একই Gmail মেইলবক্সের, তাই কোনো ওয়েবসাইট বলতে পারে ইমেইলটি আগেই ব্যবহার হয়েছে। FAST EMAIL-এর মালিক সেই মেইলবক্স পড়তে পারেন।',
+    ownTitle: 'অথবা নিজের Gmail ব্যবহার করুন',
     gmailTitle: 'বেশি ওয়েবসাইটের জন্য Gmail ঠিকানা',
     gmailText:
       'কিছু ওয়েবসাইট অস্থায়ী ইমেইল নেয় না। নিজের পুরো Gmail ঠিকানা লিখুন, সেটির নতুন রূপ পাবেন। এতে নতুন Gmail অ্যাকাউন্ট খোলে না, তাই নতুন পাসওয়ার্ডও নেই। ইমেইল আসবে আপনার নিজের Gmail-এ, FAST EMAIL-এ নয়।',

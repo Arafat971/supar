@@ -1,15 +1,18 @@
-// Mail providers. Both APIs are called straight from the visitor's browser.
+// Mail providers. The first two are called straight from the visitor's browser.
 //
 // - Guerrilla Mail: public JSON API, readable from any website. Used by default.
 // - Mail.gw: REST API with password-protected mailboxes. Offered as extra
 //   domains, and as the fallback, whenever it can be reached.
+// - Gmail: this site's own api/gmail.js, which reads one shared Gmail mailbox.
+//   Offered only when the owner has set that mailbox up.
 //
 // A "box" is a plain object that is safe to store as JSON:
 //   { id, provider, address, createdAt, sid }                       (guerrilla)
 //   { id, provider, address, createdAt, password, token, accountId } (mailgw)
+//   { id, provider, address, createdAt, token }                     (gmail)
 
 export class MailError extends Error {
-  /** @param {'network'|'busy'|'taken'|'gone'|'invalid'|'server'} code */
+  /** @param {'network'|'busy'|'taken'|'gone'|'expired'|'invalid'|'server'} code */
   constructor(code, detail = '') {
     super(detail || code);
     this.code = code;
@@ -322,9 +325,71 @@ const mailgw = {
   },
 };
 
+// --------------------------------------------------------------------- Gmail
+
+async function gmailCall(params) {
+  const res = await http(
+    'api/gmail',
+    { method: 'POST', headers: JSON_TYPE, body: JSON.stringify(params) },
+    30000,
+  );
+  if (res.status === 410) throw new MailError('expired');
+  if (res.status === 404) throw new MailError('gone');
+  if (!res.ok) throw new MailError('server', `HTTP ${res.status}`);
+  return res;
+}
+
+const gmail = {
+  credit: { name: 'Gmail', url: 'https://mail.google.com/' },
+  keepsFor: '24h',
+  hasSource: true,
+
+  async create() {
+    const { address, token } = await (await gmailCall({ action: 'create' })).json();
+    return { address, token };
+  },
+
+  async list({ token }) {
+    return (await (await gmailCall({ action: 'list', token })).json()).messages;
+  },
+
+  async read({ token }, id) {
+    return (await gmailCall({ action: 'read', token, id })).json();
+  },
+
+  async remove({ token }, id) {
+    await gmailCall({ action: 'remove', token, ids: [id].flat() });
+  },
+
+  // The address itself simply runs out.
+  async destroy(box, messageIds) {
+    if (messageIds.length) await this.remove(box, messageIds);
+  },
+
+  async source({ token }, id) {
+    return (await gmailCall({ action: 'source', token, id })).blob();
+  },
+
+  async file({ token }, file, id) {
+    return (await gmailCall({ action: 'file', token, id, file })).blob();
+  },
+};
+
+/** Whether this copy of the site has a shared Gmail mailbox that answers. */
+export async function hasGmail() {
+  try {
+    const res = await http('api/gmail', {}, 20000);
+    return res.ok && (await res.json()).status === 'ready';
+  } catch {
+    return false;
+  }
+}
+
+export const createGmailBox = async () => toBox('gmail', await gmail.create());
+
 // ---------------------------------------------------------------- Public API
 
-const providers = { guerrilla, mailgw };
+const providers = { guerrilla, mailgw, gmail };
 export const providerOf = (box) => providers[box.provider];
 
 /** Every domain a visitor can pick right now: [{ provider, domain }]. */
@@ -368,6 +433,7 @@ export async function createRandomBox() {
 export function shareCode(box) {
   const parts = [box.provider, box.address];
   if (box.password) parts.push(box.password);
+  else if (box.provider === 'gmail') parts.push(box.token);
   return parts.map(encodeURIComponent).join('/');
 }
 
@@ -379,6 +445,10 @@ export function boxFromShareCode(code) {
     return null;
   }
   const [provider, address, password] = parts;
+  if (provider === 'gmail')
+    return password && /^[a-z0-9.+]+@gmail\.com$/.test(address)
+      ? toBox(provider, { address, token: password })
+      : null;
   const [name, domain, extra] = String(address).split('@');
   if (extra !== undefined || !isValidName(name) || !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(domain || ''))
     return null;

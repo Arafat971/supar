@@ -3,7 +3,9 @@ import {
   availableDomains,
   boxFromShareCode,
   createBox,
+  createGmailBox,
   createRandomBox,
+  hasGmail,
   isValidName,
   providerOf,
   randomName,
@@ -42,6 +44,8 @@ let createError = '';
 let mail = null; // { id, data, error, showImages }
 let form = null; // { name, domains, domain, error, busy }
 let gmail = null; // { text, error, made: [address, address] }
+let gmailReady; // undefined until the site has answered
+let gmailBusy = false;
 let route = { page: 'home', arg: '' };
 
 const errorText = (err) => t(`err_${err?.code || 'server'}`);
@@ -360,9 +364,18 @@ function renderGmail() {
       <li><span><small>${t(index ? 'gmailTagged' : 'gmailDotted')}</small><b>${esc(address).replace('@', '<wbr>@')}</b></span>
       <button class="pill pill-green" type="button" data-act="copy-gmail" data-index="${index}" aria-label="${t('copy')} ${esc(address)}">${icon('copy')}${t('copy')}</button></li>`,
   );
+  const shared = gmailReady
+    ? `
+      <h1 tabindex="-1">${t('sharedTitle')}</h1>
+      <p>${t('sharedText')}</p>
+      <div class="buttons"><button class="pill pill-green" type="button" data-act="new-gmail" ${gmailBusy ? 'disabled' : ''}>${icon('plus')}${t(gmailBusy ? 'sharedMaking' : 'sharedMake')}</button></div>
+      <p>${t('sharedNote')}</p>
+      <hr>
+      <h2>${t('ownTitle')}</h2>`
+    : `<h1 tabindex="-1">${t('gmailTitle')}</h1>`;
   holder.innerHTML = `
     <form class="form" data-form="gmail" novalidate>
-      <h1 tabindex="-1">${t('gmailTitle')}</h1>
+      ${shared}
       <p>${t('gmailText')}</p>
       <label>${t('gmailYours')}
         <input name="gmail" type="email" inputmode="email" value="${esc(gmail.text)}" placeholder="name@gmail.com" autocomplete="email" autocapitalize="none" spellcheck="false" ${gmail.error ? 'aria-invalid="true" aria-describedby="gmail-error"' : ''}>
@@ -370,7 +383,7 @@ function renderGmail() {
       ${gmail.error ? `<p class="bad" id="gmail-error" role="alert">${t('gmailError')}</p>` : ''}
       ${rows.length ? `<ul class="made">${rows.join('')}</ul>` : ''}
       <div class="buttons">
-        <button class="pill ${rows.length ? 'pill-line' : 'pill-green'}" type="submit">${icon(rows.length ? 'dice' : 'check')}${t(rows.length ? 'gmailAnother' : 'gmailMake')}</button>
+        <button class="pill ${rows.length || gmailReady ? 'pill-line' : 'pill-green'}" type="submit">${icon(rows.length ? 'dice' : 'check')}${t(rows.length ? 'gmailAnother' : 'gmailMake')}</button>
         ${rows.length ? `<a class="pill pill-line" href="https://mail.google.com/" target="_blank" rel="noopener noreferrer">${t('gmailOpen')}</a>` : ''}
       </div>
       <p>${t('gmailNote')}</p>
@@ -389,6 +402,18 @@ function submitGmail() {
   renderGmail();
   if (name) $('.made button', main).focus();
   else $('[name="gmail"]', main).focus();
+}
+
+async function openGmail() {
+  const current = gmail;
+  const ready = await hasGmail();
+  const changed = ready !== Boolean(gmailReady);
+  gmailReady = ready;
+  if (!changed || gmail !== current) return;
+  gmail.text = $('[name="gmail"]', main).value.trim();
+  const typing = document.activeElement?.name === 'gmail';
+  renderGmail();
+  $(typing ? '[name="gmail"]' : 'h1', main).focus({ preventScroll: true });
 }
 
 function renderMain() {
@@ -473,6 +498,7 @@ function onRoute(event) {
   }
   if (route.page === 'change') openForm();
   renderMain();
+  if (route.page === 'gmail') openGmail();
   if (!event) return;
   const heading = route.page === 'home' ? null : $('h1', main);
   if (heading) {
@@ -841,6 +867,24 @@ const ACTIONS = {
     if (!made) toast(createError);
     else if (route.page !== 'home') location.hash = '#/';
   },
+  async 'new-gmail'() {
+    if (state.boxes.length >= MAX_BOXES) {
+      toast(t('err_full'));
+      return;
+    }
+    gmailBusy = true;
+    renderGmail();
+    try {
+      const box = await createGmailBox();
+      addBox(box);
+      switchTo(box.id);
+      toast(t('changed'));
+    } catch (err) {
+      toast(errorText(err));
+    }
+    gmailBusy = false;
+    renderGmail();
+  },
   'delete-box'() {
     if (inbox.messages.length) askDelete(state.active);
     else deleteBox(state.active);
@@ -898,7 +942,7 @@ const ACTIONS = {
     button.disabled = true;
     try {
       const box = activeBox();
-      saveFile(await providerOf(box).file(box, file.url), file.name);
+      saveFile(await providerOf(box).file(box, file.url, mail.id), file.name);
     } catch (err) {
       toast(errorText(err));
     }
