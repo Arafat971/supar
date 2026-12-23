@@ -1,0 +1,10 @@
+{
+  "name": "FAST EMAIL",
+  "short_name": "FAST EMAIL",
+  "description": "Free temporary email address",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#23232b",
+  "theme_color": "#23232b",
+  "icons": [{ "src": "img/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
