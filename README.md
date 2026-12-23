@@ -1,5 +1,7 @@
 # FUN PLACE — application starter and deployable Supabase backend
 
+> FAST POS, a separate point-of-sale app, lives in [`fast-pos/`](fast-pos/README.md).
+
 A responsive English/Arabic customer storefront and admin workbench. The front end is `index.html`; the Supabase Postgres model, RLS policies, seed catalogue and secure transactional RPCs are in `supabase/schema.sql`. Edge Functions are in `supabase/functions/`.
 
 ## Current cloud setup (20 Dec 2026)

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FAST POS: point of sale for small shops</title>
+<meta name="description" content="Barcode sales, stock, credit customers and Arabic/English receipts in one browser tab. Works in English, Arabic and Bangla, online or offline.">
+<script>
+// Hosts may serve this folder without the trailing slash, which would break the relative paths below.
+if (!/(\/|\.html)$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);
+</script>
+<meta name="theme-color" content="#17212b">
+<link rel="icon" href="app/img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app/css/base.css">
+<link rel="stylesheet" href="landing.css">
+<script type="module" src="landing.js"></script>
+</head>
+<body>
+<header class="bar"><div class="w">
+  <a class="brand" href="./"><svg class="mark" viewBox="0 0 40 32" aria-hidden="true"><path d="M8 0h5L7 32H2zM17 0h9l-6 32h-9zM30 0h3l-6 32h-3zM36 0h3l-6 32h-3z"/></svg><b>FAST POS</b></a>
+  <div class="langs" role="group" aria-label="Language"><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="ar" lang="ar">ع</button><button type="button" data-lang="bn" lang="bn">বাং</button></div>
+  <a class="btn" href="app/" data-t="open">Open POS</a>
+</div></header>
+<main>
+  <section class="hero"><div class="w">
+    <div class="say"><h1><span data-t="h1a">Scan it.</span> <span data-t="h1b">Take the money.</span> <span data-t="h1c">Print.</span></h1>
+      <div><p data-t="lead">FAST POS runs your counter from a browser: sales, stock, credit customers and receipts in Arabic and English.</p>
+      <a class="btn go lg" href="app/" data-t="open">Open POS</a></div></div>
+    <img class="shot" id="shot" src="shots/en.webp" width="1366" height="768" alt="FAST POS sale screen: the cart on one side, products with price tags on the other, payment buttons below">
+  </div></section>
+  <section class="w slipsec">
+    <img id="rc" src="shots/receipt.webp" width="300" height="847" alt="Printed tax invoice with Arabic and English labels, VAT breakdown and QR code" loading="lazy">
+    <div><h2 data-t="r1">The receipt your customer expects</h2>
+      <dl>
+        <div><dt data-t="ra">Arabic and English</dt><dd data-t="rat">Labels always print in both. Product names do too, once you add the Arabic name.</dd></div>
+        <div><dt data-t="rb">VAT worked out for you</dt><dd data-t="rbt">Prices with VAT inside or added on top. Not registered? Turn VAT off and it prints a plain receipt.</dd></div>
+        <div><dt data-t="rc">Tax invoice QR</dt><dd data-t="rct">Carries the five fields of the ZATCA phase 1 QR code. Phase 2 linking with Fatoora is not included.</dd></div>
+        <div><dt data-t="rd">58 mm, 80 mm, A4 or WhatsApp</dt><dd data-t="rdt">Use the printer you already have, or send the bill to the customer's phone.</dd></div>
+      </dl></div>
+  </section>
+  <section class="day"><div class="w">
+    <h2 data-t="d1">From opening the drawer to closing it</h2>
+    <ol>
+      <li><h3 data-t="s1">Open the register</h3><p data-t="s1t">Count the cash once in the morning.</p></li>
+      <li><h3 data-t="s2">Sell</h3><p data-t="s2t">Scan, tap or search. Hold a sale, give a discount, split cash and card, or sell on credit to a known customer.</p></li>
+      <li><h3 data-t="s3">Receive stock</h3><p data-t="s3t">Enter what the supplier brought. Stock and average cost update together.</p></li>
+      <li><h3 data-t="s4">Collect and return</h3><p data-t="s4t">Take payment on old balances. Return items and the refund is worked out from the invoice.</p></li>
+      <li><h3 data-t="s5">Close the register</h3><p data-t="s5t">Compare the drawer with what should be in it, then see the day's profit.</p></li>
+    </ol></div>
+  </section>
+  <section class="w own"><h2 data-t="o1">Your data stays on your device</h2>
+    <p data-t="o1t">Sales are saved in the browser on this computer, so the till keeps working when the internet drops. It also means two computers do not share data. Download a backup regularly and keep it somewhere else.</p>
+    <a class="btn go lg" href="app/" data-t="open">Open POS</a></section>
+</main>
+<footer class="w"><span>FAST POS</span></footer>
+</body>
+</html>
