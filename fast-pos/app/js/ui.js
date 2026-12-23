@@ -10,6 +10,7 @@ const piece = v => v instanceof Raw ? v.s : Array.isArray(v) ? v.map(piece).join
 export const html = (s, ...v) => new Raw(s.reduce((a, x, i) => a + piece(v[i - 1]) + x));
 
 export const icon = (n, cls = '') => raw(`<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`);
+export const MARK = raw('<svg class="mark" viewBox="0 0 40 32" aria-hidden="true"><path d="M8 0h5L7 32H2zM17 0h9l-6 32h-9zM30 0h3l-6 32h-3zM36 0h3l-6 32h-3z"/></svg>');
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const set = (el, h) => { el.innerHTML = piece(h); return el; };

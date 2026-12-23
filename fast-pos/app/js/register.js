@@ -13,14 +13,14 @@ export const amount = (v, label, { min = 0, empty } = {}) => {
 };
 
 export function openRegister() {
-  modal(t('Open register'), html`<form data-form="openReg"><p>${t('Count the cash in the drawer before the first sale. It is used to check the drawer when you close.')}</p>
+  modal(t('Open shift'), html`<form data-form="openReg"><p>${t('Count the cash in the drawer before the first sale. It is used to check the drawer when you close.')}</p>
     ${field(t('Cash in drawer'), 'opening', '0.00', { num: true, required: true, autofocus: true })}
-    <div class="acts"><button class="btn go">${t('Open register')}</button></div></form>`, { size: 'sm' });
+    <div class="acts"><button class="btn go">${t('Open shift')}</button></div></form>`, { size: 'sm' });
 }
 forms.openReg = async ({ opening }) => {
   if (register()) return closeAll();
   await commit({ registers: [{ id: uid(), openedAt: Date.now(), by: me().name, opening: amount(opening, t('Cash in drawer')) }] });
-  closeAll(); document.dispatchEvent(new Event('fp:refresh')); toast(t('Register is open'));
+  closeAll(); document.dispatchEvent(new Event('fp:refresh')); toast(t('Shift is open'));
 };
 
 export function regSummary(r) {
@@ -40,10 +40,15 @@ export function regSummary(r) {
 actions.register = () => {
   const r = register();
   if (!r) return openRegister();
-  modal(t('Register'), html`${regSummary(r)}
+  modal(t('Close shift'), html`${regSummary(r)}
     <form data-form="closeReg">${field(t('Cash counted'), 'counted', '', { num: true, required: true, attrs: 'data-input="count"' })}
     <p class="diff" role="status"></p>${field(t('Note'), 'note', '', { max: 200 })}
-    <div class="acts"><button type="button" class="btn" data-act="expense">${icon('wallet')}${t('Add expense')}</button><button class="btn stop">${icon('lock')}${t('Close register')}</button></div></form>`);
+    <div class="acts"><button class="btn stop">${icon('lock')}${t('Close shift')}</button></div></form>`);
+};
+actions.shift = () => {
+  const r = register();
+  if (!r) return openRegister();
+  modal(t('Shift details'), regSummary(r), { foot: html`<button type="button" class="btn" data-act="close">${t('Close')}</button>` });
 };
 inputs.count = el => {
   const m = toMinor(el.value), diff = m - figures(register()).expected, p = $('.diff', el.form);
@@ -54,7 +59,7 @@ forms.closeReg = async ({ counted, note }) => {
   const r = register(); if (!r) return closeAll();
   const c = amount(counted, t('Cash counted'));
   await commit({ registers: [{ ...r, closedAt: Date.now(), closedBy: me().name, counted: c, note: note.trim(), figures: figures(r) }] });
-  closeAll(); document.dispatchEvent(new Event('fp:refresh')); toast(t('Register closed'));
+  closeAll(); document.dispatchEvent(new Event('fp:refresh')); toast(t('Shift closed'));
 };
 
 actions.expense = el => {
@@ -62,13 +67,13 @@ actions.expense = el => {
   modal(e ? t('Edit expense') : t('Add expense'), html`<form data-form="expense"><input type="hidden" name="id" value="${e?.id || ''}">
     ${field(t('Amount'), 'amount', e ? plain(e.amount) : '', { num: true, required: true, autofocus: true })}
     ${field(t('What for'), 'category', e?.category || '', { required: true, max: 60, list: [...new Set(['Rent', 'Electricity', 'Salary', 'Transport', ...all('expenses').map(x => x.category)])] })}
-    ${field(t('Paid by'), 'method', e?.method || 'cash', { options: ['cash', 'card', 'bank'].map(m => [m, methodName(m)]), hint: t('Cash is taken out of the open register.') })}
+    ${field(t('Paid by'), 'method', e?.method || 'cash', { options: ['cash', 'card', 'bank'].map(m => [m, methodName(m)]), hint: t('Cash comes out of the open shift.') })}
     ${field(t('Note'), 'note', e?.note || '', { max: 200 })}
     <div class="acts"><button class="btn go">${t('Save')}</button></div></form>`, { size: 'sm' });
 };
 forms.expense = async (v, f) => {
   const old = db.expenses.get(v.id);
-  if (old?.registerId && db.registers.get(old.registerId)?.closedAt) fail(t('This expense belongs to a closed register and cannot be changed.'));
+  if (old?.registerId && db.registers.get(old.registerId)?.closedAt) fail(t('This expense belongs to a closed shift and cannot be changed.'));
   await commit({ expenses: [{ id: old?.id || uid(), ts: old?.ts || Date.now(), by: old?.by || me().name, amount: amount(v.amount, t('Amount'), { min: 1 }),
     category: v.category.trim(), method: v.method, note: v.note.trim(), registerId: old ? old.registerId : register()?.id || null }] });
   f.closest('dialog').close(); closeAll(); document.dispatchEvent(new Event('fp:refresh')); toast(t('Expense saved'));

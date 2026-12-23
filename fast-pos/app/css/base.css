@@ -11,7 +11,7 @@
 @font-face{font-family:"Hind Siliguri";font-weight:400;font-display:swap;src:url(../fonts/hind-siliguri-bengali-400-normal.woff2);unicode-range:U+0964-0965,U+0980-09FE,U+200C-200D}
 @font-face{font-family:"Hind Siliguri";font-weight:500;font-display:swap;src:url(../fonts/hind-siliguri-bengali-500-normal.woff2);unicode-range:U+0964-0965,U+0980-09FE,U+200C-200D}
 @font-face{font-family:"Hind Siliguri";font-weight:600;font-display:swap;src:url(../fonts/hind-siliguri-bengali-600-normal.woff2);unicode-range:U+0964-0965,U+0980-09FE,U+200C-200D}
-:root{--ink:#17212b;--ink2:#4d5b68;--ground:#e7ebee;--panel:#fff;--line:#cfd7dd;--soft:#f3f5f7;--tag:#ffd42e;--go:#0a7a4d;--go2:#07633e;--stop:#b0281f;--warn:#8a5200;
+:root{--ink:#17212b;--ink2:#4d5b68;--ground:#e7ebee;--panel:#fff;--line:#cfd7dd;--soft:#f3f5f7;--tag:#ffd42e;--go:#0a7a4d;--go2:#07633e;--stop:#b0281f;--warn:#8a5200;--edge:#b5c0c8;--dis:#d5dbe0;
 --body:Barlow,"Plex Arabic","Hind Siliguri",system-ui,sans-serif;--cond:"Barlow Condensed","Plex Arabic","Hind Siliguri",system-ui,sans-serif;color-scheme:light}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -28,12 +28,12 @@ button:disabled{cursor:not-allowed}
 .langs{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
 .langs button{border:0;background:none;padding:0 10px;min-block-size:34px;font-weight:500;font-size:14px}
 .langs button+button{border-inline-start:1px solid var(--line)}
-.langs button[aria-pressed=true]{background:var(--ink);color:#fff}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-block-size:42px;padding:6px 15px;border:1px solid #b5c0c8;border-radius:7px;background:var(--panel);font-weight:600;text-decoration:none;color:inherit;cursor:pointer;text-align:center}
-.btn:hover{background:var(--soft);border-color:#8e9ca7}
+.langs button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-block-size:42px;padding:6px 15px;border:1px solid var(--edge);border-radius:7px;background:var(--panel);font-weight:600;text-decoration:none;color:inherit;cursor:pointer;text-align:center}
+.btn:hover{background:var(--soft);border-color:var(--ink2)}
 .btn.go{background:var(--go);border-color:var(--go);color:#fff}.btn.go:hover{background:var(--go2)}
-.btn.stop{color:var(--stop);border-color:#d9a39f}.btn.stop:hover{background:#fbf0ef}
-.btn:disabled{background:#d5dbe0;border-color:#d5dbe0;color:#5d6a75}
+.btn.stop{color:var(--stop);border-color:#d9a39f}.btn.stop:hover{background:var(--soft)}
+.btn:disabled{background:var(--dis);border-color:var(--dis);color:var(--ink2)}
 .btn.lg{min-block-size:52px;font-size:17px;padding-inline:22px}.btn.sm{min-block-size:36px;padding:4px 12px;font-size:14px}
 .btn:focus-within{outline:3px solid #1c6fd1;outline-offset:2px}
 .vh{position:absolute!important;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;padding:0}

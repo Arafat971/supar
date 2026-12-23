@@ -59,7 +59,7 @@ actions.collect = el => {
     <div class="acts"><button class="btn go">${t('Save payment')}</button></div></form>`, { size: 'sm' });
 };
 forms.collect = async v => {
-  const reg = register(); if (!reg) fail(t('Open the register first.'));
+  const reg = register(); if (!reg) fail(t('Open a shift first.'));
   const open = (v.cust ? all('sales').filter(s => s.type === 'sale' && s.customerId === v.cust && s.due > 0).sort((a, b) => a.ts - b.ts) : [db.sales.get(v.sale)]);
   let left = amount(v.amount, t('Amount received'), { min: 1 });
   if (left > open.reduce((a, s) => a + s.due, 0)) fail(t('That is more than the balance due.'));
@@ -70,6 +70,10 @@ forms.collect = async v => {
 };
 
 /* ---------- returns ---------- */
+const returnable = q => all('sales').filter(s => s.type === 'sale' && s.lines.some(l => l.qty - (l.returned || 0) > 1e-9) && (!q || [s.no, custName(s)].some(x => x.toLowerCase().includes(q)))).sort((a, b) => b.ts - a.ts).slice(0, 30);
+const returnList = q => { const l = returnable(q.trim().toLowerCase()); return l.length ? l.map(s => html`<button type="button" data-act="ret" data-id="${s.id}"><b>${s.no}</b><span dir="auto">${custName(s)}, ${when(s.ts)}</span><em class="num">${fmt(s.total)}</em></button>`) : html`<div class="empty">${q ? t('No invoice found.') : t('No sales yet.')}</div>`; };
+actions.findRet = () => { needAdmin(); modal(t('Sale return'), html`<input class="wide" type="search" data-input="retFind" placeholder="${t('Invoice number or customer')}" aria-label="${t('Invoice number or customer')}" autofocus><div class="pick" id="rets">${returnList('')}</div>`); };
+inputs.retFind = el => set($('#rets'), returnList(el.value));
 let rs;
 const qtys = form => rs.lines.map((l, i) => { const v = form.elements[`q${i}`]?.value.trim(); return v ? parseNum(v) : 0; });
 actions.ret = el => {
@@ -92,7 +96,7 @@ forms.ret = async (v, form) => {
   try { r = refund(sale, q); } catch { fail(t('You cannot return more than was sold.')); }
   if (!r.lines.length) fail(t('Enter the quantity to return.'));
   const off = Math.min(sale.due, r.total), paidOut = r.total - off, reg = register();
-  if (paidOut && v.method === 'cash' && !reg) fail(t('Open the register to refund cash.'));
+  if (paidOut && v.method === 'cash' && !reg) fail(t('Open a shift to refund cash.'));
   const { no, counters } = nextNo('ret'), stock = new Map();
   if (v.restock) r.lines.forEach(l => { const p = db.products.get(l.pid); if (p?.track) stock.set(p.id, { ...p, stock: Math.round(((stock.get(p.id) || p).stock + l.qty) * 1000) / 1000 }); });
   const doc = { id: uid(), no, saleId: sale.id, saleNo: sale.no, ts: Date.now(), registerId: reg?.id || null, by: me().id, cashier: me().name, customerId: sale.customerId,

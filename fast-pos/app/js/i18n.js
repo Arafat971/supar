@@ -32,25 +32,27 @@ Amount|المبلغ|পরিমাণ
 Amount received|المبلغ المستلم|যত টাকা পেলেন
 Apply|تطبيق|প্রয়োগ করুন
 Arabic name|الاسم بالعربية|আরবি নাম
-Back to products|العودة للمنتجات|পণ্যে ফিরুন
+At the end of the day, count the drawer and close the shift.|في نهاية اليوم عُدّ الدرج وأغلق الوردية.|দিন শেষে ড্রয়ারের টাকা গুনে শিফট বন্ধ করুন।
 Backup downloaded. Keep a copy off this device.|تم تنزيل النسخة. احتفظ بنسخة خارج هذا الجهاز.|ব্যাকআপ ডাউনলোড হয়েছে। একটি কপি অন্য কোথাও রাখুন।
 Balance due|المتبقي|বাকি
 Bank transfer|تحويل بنكي|ব্যাংক ট্রান্সফার
 Barcode / SKU|الباركود|বারকোড / SKU
+Blue|أزرق|নীল
 Bought|المشتريات|মোট কিনেছেন
 Brand|الماركة|ব্র্যান্ড
+Browse products|تصفح المنتجات|সব পণ্য দেখুন
 By|بواسطة|কে
 By cashier|حسب الكاشير|ক্যাশিয়ার অনুযায়ী
-Calculator|حاسبة|ক্যালকুলেটর
+Calculator|حاسبة|ক্যালকু­লেটর
 Card|بطاقة|কার্ড
 Card (mada)|بطاقة (مدى)|কার্ড (mada)
 Card and transfer cannot be more than the total.|لا يمكن أن تتجاوز البطاقة والتحويل الإجمالي.|কার্ড ও ট্রান্সফার মোটের বেশি হতে পারবে না।
 Cash|نقدي|ক্যাশ
+Cash comes out of the open shift.|يُخصم النقد من الوردية المفتوحة.|ক্যাশ হলে খোলা শিফট থেকে কাটা হবে।
 Cash counted|النقد بعد العد|গুনে পাওয়া ক্যাশ
 Cash expected in drawer|النقد المتوقع في الدرج|ড্রয়ারে যত ক্যাশ থাকার কথা
 Cash expenses|مصروفات نقدية|ক্যাশে খরচ
 Cash in drawer|النقد في الدرج|ড্রয়ারের ক্যাশ
-Cash is taken out of the open register.|يُخصم النقد من الصندوق المفتوح.|ক্যাশ হলে খোলা রেজিস্টার থেকে কাটা হবে।
 Cash refunds|مرتجعات نقدية|ক্যাশ ফেরত
 Cashier|الكاشير|ক্যাশিয়ার
 Cashiers can change prices and give discounts|يمكن للكاشير تغيير الأسعار ومنح الخصم|ক্যাশিয়ার দাম বদলাতে ও ছাড় দিতে পারবে
@@ -70,7 +72,7 @@ Clear sale|مسح الفاتورة|বিক্রি মুছুন
 Clear this sale?|مسح هذه الفاتورة؟|এই বিক্রি মুছবেন?
 Click here and scan. Leave empty to create one.|انقر هنا وامسح الباركود. اتركه فارغًا لإنشاء واحد.|এখানে ক্লিক করে স্ক্যান করুন। খালি রাখলে নতুন কোড তৈরি হবে।
 Close|إغلاق|বন্ধ করুন
-Close register|إغلاق الصندوق|রেজিস্টার বন্ধ করুন
+Close shift|إغلاق الوردية|শিফট বন্ধ
 Closed|مغلق|বন্ধ
 Complete sale|إتمام البيع|বিক্রি সম্পন্ন করুন
 Complete with {x} on credit|إتمام مع {x} آجل|{x} বাকি রেখে সম্পন্ন করুন
@@ -126,9 +128,11 @@ Full screen|ملء الشاشة|ফুল স্ক্রিন
 Go back|رجوع|ফিরে যান
 Gross profit|إجمالي الربح|মোট লাভ
 Held sales|الفواتير المعلقة|হোল্ড করা বিক্রি
+Help|مساعدة|সাহায্য
 Hidden|مخفي|লুকানো
 Hide from POS|إخفاء من نقطة البيع|POS থেকে লুকান
 Hold|تعليق|হোল্ড
+Hold keeps a sale for later. Find it again in Held sales.|التعليق يحفظ البيع لوقت لاحق. تجده في المبيعات المعلقة.|হোল্ড দিলে বিক্রি পরে করার জন্য থাকে। পাবেন “হোল্ড করা বিক্রি”-তে।
 Hold sale|تعليق الفاتورة|বিক্রি হোল্ড করুন
 Import|استيراد|ইমপোর্ট
 Invoice number or customer|رقم الفاتورة أو العميل|ইনভয়েস নম্বর বা কাস্টমার
@@ -138,13 +142,14 @@ It needs a secure address (https) and a browser that allows saving data. Private
 Items|الأصناف|আইটেম
 Just looking?|تريد التجربة فقط؟|শুধু দেখতে চান?
 Keep at least one admin.|يجب بقاء مدير واحد على الأقل.|অন্তত একজন অ্যাডমিন রাখতে হবে।
+Language|اللغة|ভাষা
 Last 14 days|آخر 14 يومًا|গত ১৪ দিন
 Last backup: {x}|آخر نسخة احتياطية: {x}|সর্বশেষ ব্যাকআপ: {x}
 Last month|الشهر الماضي|গত মাস
 Leave empty to keep the current PIN.|اتركه فارغًا للإبقاء على الرقم الحالي.|আগের PIN রাখতে খালি রাখুন।
 Leave this off if you have no VAT number. You may not charge VAT without one.|اتركه مغلقًا إن لم يكن لديك رقم ضريبي. لا يجوز تحصيل الضريبة بدونه.|VAT নম্বর না থাকলে বন্ধ রাখুন। নম্বর ছাড়া VAT নেওয়া যায় না।
 Less|أقل|কমান
-Lock|قفل|লক
+Location|الموقع|দোকান
 Low stock only|المخزون المنخفض فقط|শুধু কম স্টক
 Margin|الهامش|মার্জিন
 Matches the expected cash|مطابق للنقد المتوقع|হিসাব মিলে গেছে
@@ -162,21 +167,23 @@ Net sales|صافي المبيعات|নিট বিক্রি
 Net sales without VAT|صافي المبيعات بدون الضريبة|VAT বাদে নিট বিক্রি
 New PIN|رقم سري جديد|নতুন PIN
 Next customer|العميل التالي|পরের কাস্টমার
+Night|ليلي|রাত
 No backup yet.|لا توجد نسخة احتياطية بعد.|এখনো কোনো ব্যাকআপ নেই।
 No customer found.|لم يُعثر على عميل.|কাস্টমার পাওয়া যায়নি।
 No customers yet. Add the people who buy on credit.|لا يوجد عملاء بعد. أضف من يشترون بالآجل.|এখনো কাস্টমার নেই। যারা বাকিতে কেনেন তাদের যোগ করুন।
 No drafts yet.|لا توجد مسودات بعد.|এখনো ড্রাফট নেই।
 No expenses yet.|لا توجد مصروفات بعد.|এখনো খরচ নেই।
+No invoice found.|لا توجد فاتورة مطابقة.|কোনো ইনভয়েস পাওয়া যায়নি।
 No payments in these dates.|لا توجد مدفوعات في هذه الفترة.|এই তারিখে কোনো পেমেন্ট নেই।
 No product matches your search.|لا يوجد منتج مطابق.|কোনো পণ্য মেলেনি।
 No product matches “{x}”|لا يوجد منتج مطابق لـ “{x}”|“{x}” নামে কোনো পণ্য নেই
 No products yet.|لا توجد منتجات بعد.|এখনো কোনো পণ্য নেই।
 No purchases yet. Add one when goods arrive: stock and cost are updated for you.|لا توجد مشتريات بعد. أضفها عند وصول البضاعة ليُحدّث المخزون والتكلفة تلقائيًا.|এখনো ক্রয় নেই। মাল এলে যোগ করুন, স্টক ও কেনা দাম নিজে থেকেই আপডেট হবে।
 No quotations yet.|لا توجد عروض أسعار بعد.|এখনো কোটেশন নেই।
-No registers in these dates.|لا توجد صناديق في هذه الفترة.|এই তারিখে কোনো রেজিস্টার নেই।
 No returns yet. Open an invoice to return items from it.|لا توجد مرتجعات بعد. افتح فاتورة لإرجاع أصناف منها.|এখনো ফেরত নেই। পণ্য ফেরত নিতে ইনভয়েস খুলুন।
 No sales in these dates.|لا توجد مبيعات في هذه الفترة.|এই তারিখে কোনো বিক্রি নেই।
 No sales yet.|لا توجد مبيعات بعد.|এখনো কোনো বিক্রি নেই।
+No shifts in these dates.|لا توجد ورديات في هذه الفترة.|এই তারিখে কোনো শিফট নেই।
 No.|الرقم|নং
 Nobody owes you money.|لا أحد مدين لك.|কারও কাছে টাকা বাকি নেই।
 Note|ملاحظة|নোট
@@ -189,11 +196,11 @@ Only for business customers.|للعملاء من الشركات فقط.|শু�
 Only if you are registered: 15 digits, starting and ending with 3.|إن كنت مسجلًا فقط: 15 رقمًا تبدأ وتنتهي بالرقم 3.|নিবন্ধিত হলে তবেই: ১৫ সংখ্যা, শুরু ও শেষ 3 দিয়ে।
 Only {n} left of {x}|بقي {n} فقط من {x}|{x} মাত্র {n}টি আছে
 Open|مفتوح|খোলা
+Open a shift first.|افتح وردية أولًا.|আগে শিফট খুলুন।
+Open a shift to refund cash.|افتح وردية لرد النقد.|ক্যাশ ফেরত দিতে শিফট খুলুন।
+Open shift|فتح وردية|শিফট খুলুন
 Open WhatsApp|فتح واتساب|WhatsApp খুলুন
 Open in POS|فتح في نقطة البيع|POS-এ খুলুন
-Open register|فتح الصندوق|রেজিস্টার খুলুন
-Open the register first.|افتح الصندوق أولًا.|আগে রেজিস্টার খুলুন।
-Open the register to refund cash.|افتح الصندوق لرد النقد.|ক্যাশ ফেরত দিতে রেজিস্টার খুলুন।
 Opened|الفتح|খোলা হয়েছে
 Opening cash|رصيد الافتتاح|শুরুর ক্যাশ
 Owed to you|مستحق لك|আপনার পাওনা
@@ -230,10 +237,6 @@ Receive payment|استلام دفعة|টাকা গ্রহণ
 Recent sales|آخر المبيعات|সাম্প্রতিক বিক্রি
 Refund by|طريقة رد المبلغ|যেভাবে ফেরত
 Refund total|إجمالي المرتجع|মোট ফেরত
-Register|الصندوق|রেজিস্টার
-Register closed|تم إغلاق الصندوق|রেজিস্টার বন্ধ হয়েছে
-Register is open|الصندوق مفتوح|রেজিস্টার খোলা হয়েছে
-Registers|الصناديق|রেজিস্টার
 Remove|إزالة|সরান
 Remove {x}?|إزالة {x}؟|{x}-কে সরাবেন?
 Replace|استبدال|বদলে দিন
@@ -249,8 +252,21 @@ Return saved|تم حفظ المرتجع|ফেরত সেভ হয়েছ�
 Returned|مرتجع|ফেরত হয়েছে
 Returns|المرتجعات|ফেরত
 Role|الدور|দায়িত্ব
+Rose|وردي|গোলাপি
 Row {n}: check {c}. Nothing was imported.|السطر {n}: راجع {c}. لم يُستورد شيء.|সারি {n}: {c} দেখুন। কিছুই ইমপোর্ট হয়নি।
 Running low|أوشك على النفاد|স্টক শেষের পথে
+Sale return|مرتجع بيع|বিক্রি ফেরত
+Sand|رملي|বালি
+Scan a barcode or search products|امسح الباركود أو ابحث عن منتج|বারকোড স্ক্যান বা পণ্য খুঁজুন
+Scan a barcode, or type part of the product name and tap it.|امسح الباركود، أو اكتب جزءًا من اسم المنتج ثم اضغطه.|বারকোড স্ক্যান করুন, অথবা নামের কিছু অংশ লিখে পণ্যে চাপ দিন।
+Search by barcode|البحث بالباركود|বারকোড দিয়ে খুঁজুন
+Search by product name|البحث باسم المنتج|পণ্যের নাম দিয়ে খুঁজুন
+Shift|الوردية|শিফট
+Shift closed|تم إغلاق الوردية|শিফট বন্ধ হয়েছে
+Shift details|تفاصيل الوردية|শিফটের হিসাব
+Shift is open|الوردية مفتوحة|শিফট খোলা হয়েছে
+Shifts|الورديات|শিফট
+Sign out|خروج|সাইন আউট
 STC Pay|STC Pay|STC Pay
 Sale complete|تم البيع|বিক্রি সম্পন্ন
 Sales|المبيعات|বিক্রি
@@ -264,7 +280,6 @@ Save product|حفظ المنتج|পণ্য সেভ করুন
 Save return|حفظ المرتجع|ফেরত সেভ করুন
 Save settings|حفظ الإعدادات|সেটিংস সেভ করুন
 Saved as {no}|تم الحفظ برقم {no}|{no} নামে সেভ হয়েছে
-Scan a barcode or search products|امسح الباركود أو ابحث عن منتج|বারকোড স্ক্যান বা পণ্য খুঁজুন
 Scan or tap a product to start the sale.|امسح أو اختر منتجًا لبدء البيع.|বিক্রি শুরু করতে পণ্য স্ক্যান বা ট্যাপ করুন।
 Search above to add the goods that arrived.|ابحث أعلاه لإضافة البضاعة الواصلة.|যে মাল এসেছে তা উপরে খুঁজে যোগ করুন।
 Search products|بحث عن منتج|পণ্য খুঁজুন
@@ -278,7 +293,6 @@ Settings|الإعدادات|সেটিংস
 Settings saved|تم حفظ الإعدادات|সেটিংস সেভ হয়েছে
 Shop|المتجر|দোকান
 Shop name|اسم المتجر|দোকানের নাম
-Shortcuts|الاختصارات|শর্টকাট
 Show all products|عرض كل المنتجات|সব পণ্য দেখুন
 Showing {a} of {b}. Search to find the rest.|يظهر {a} من {b}. ابحث للعثور على الباقي.|{b}টির মধ্যে {a}টি দেখানো হচ্ছে। বাকিগুলো খুঁজে নিন।
 Sign in|دخول|ঢুকুন
@@ -297,22 +311,27 @@ Stock value at cost|قيمة المخزون بالتكلفة|কেনা দা
 Subtotal|المجموع الفرعي|সাবটোটাল
 Supplier|المورّد|সাপ্লায়ার
 Supplier invoice|فاتورة المورّد|সাপ্লায়ারের ইনভয়েস
+Take the money with Cash or Card. Split takes both.|استلم المبلغ نقدًا أو بالبطاقة. التقسيم يجمع بينهما.|ক্যাশ বা কার্ডে টাকা নিন। দুটোই হলে “ভাগ করে” চাপুন।
+Tap a product name to change its price, discount or note.|اضغط اسم المنتج لتغيير سعره أو خصمه أو ملاحظته.|দাম, ছাড় বা নোট বদলাতে পণ্যের নামে চাপ দিন।
 That file is not a picture we can read.|لا يمكن قراءة هذا الملف كصورة.|এই ফাইল থেকে ছবি পড়া যাচ্ছে না।
 That is more than the balance due.|هذا أكثر من المبلغ المتبقي.|এটি বাকি টাকার চেয়ে বেশি।
+The boxes button at the top opens all products with pictures.|زر الصناديق في الأعلى يفتح كل المنتجات بالصور.|উপরের বাক্সের বাটনে চাপ দিলে ছবিসহ সব পণ্য আসবে।
 The PIN must be 4 to 8 digits.|يجب أن يكون الرقم السري من 4 إلى 8 أرقام.|PIN ৪ থেকে ৮ সংখ্যার হতে হবে।
 The cart already has items. They will be removed.|في السلة أصناف وستُحذف.|কার্টে পণ্য আছে, সেগুলো মুছে যাবে।
 The file has no products.|لا توجد منتجات في الملف.|ফাইলে কোনো পণ্য নেই।
 The file needs at least the columns name and price. Use Export to get a sample.|يجب أن يحتوي الملف على العمودين name و price على الأقل. استخدم تصدير للحصول على نموذج.|ফাইলে অন্তত name ও price কলাম লাগবে। নমুনা পেতে এক্সপোর্ট করুন।
 The total changed. Check the payment again.|تغيّر الإجمالي. راجع الدفع.|মোট বদলে গেছে। পেমেন্ট আবার দেখুন।
 Their past sales stay in the reports.|تبقى مبيعاته السابقة في التقارير.|তার আগের বিক্রি রিপোর্টে থাকবে।
+Theme|المظهر|থিম
 This cannot be undone.|لا يمكن التراجع عن هذا.|এটি আর ফেরানো যাবে না।
-This expense belongs to a closed register and cannot be changed.|هذا المصروف ضمن صندوق مغلق ولا يمكن تعديله.|এই খরচ বন্ধ হওয়া রেজিস্টারের, তাই বদলানো যাবে না।
+This expense belongs to a closed shift and cannot be changed.|هذا المصروف ضمن وردية مغلقة ولا يمكن تعديله.|এই খরচ বন্ধ হওয়া শিফটের, তাই বদলানো যাবে না।
 This is not a FAST POS backup file.|هذا ليس ملف نسخة احتياطية من FAST POS.|এটি FAST POS-এর ব্যাকআপ ফাইল নয়।
 This month|هذا الشهر|এই মাস
 This shop is registered for VAT|المتجر مسجل في ضريبة القيمة المضافة|দোকানটি VAT-এ নিবন্ধিত
 To|إلى|পর্যন্ত
 Today|اليوم|আজ
 Too many wrong PINs. Wait 30 seconds.|محاولات خاطئة كثيرة. انتظر 30 ثانية.|অনেকবার ভুল PIN। ৩০ সেকেন্ড অপেক্ষা করুন।
+Tools|الأدوات|টুল
 Total|الإجمالي|মোট
 Total owed to you|إجمالي المستحق لك|মোট পাওনা
 Total payable|المبلغ المستحق|মোট দিতে হবে

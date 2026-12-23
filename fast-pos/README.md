@@ -18,6 +18,7 @@ Live: https://fast-pos-kohl.vercel.app/ (Vercel project `fast-pos`, root directo
 | `db.js` | IndexedDB storage; `commit()` writes every change of a sale in one transaction |
 | `pos.js`, `register.js`, `receipt.js` | Sale screen, cash register, receipts and ZATCA phase 1 QR |
 | `sales.js`, `stock.js`, `people.js`, `reports.js`, `settings.js` | Back office |
+| `theme.js` | Screen colours (sand, blue, rose, night), kept per device; the values are in `css/app.css` |
 | `i18n.js` | English, Arabic, Bangla. The test fails if a string is not translated |
 
 When you add a file under `app/`, add it to the list in `app/sw.js` so it works offline.

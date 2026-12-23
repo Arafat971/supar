@@ -1,7 +1,7 @@
 import { db, all, commit, shop, uid, nextNo } from './db.js';
 import { price, settle, fmt, fmtQty, plain, parseNum, toMinor } from './core.js';
-import { html, raw, icon, $, $$, set, actions, forms, inputs, modal, field, fail, toast, closeTop, closeAll, confirmBox } from './ui.js';
-import { t } from './i18n.js';
+import { html, raw, icon, MARK, $, $$, set, actions, forms, inputs, modal, field, fail, toast, closeTop, closeAll, confirmBox } from './ui.js';
+import { t, lang } from './i18n.js';
 import { me, isAdmin, tax, cur, pname, register, customerDue, METHODS, methodName, when } from './session.js';
 import { openRegister, amount } from './register.js';
 import { showReceipt } from './receipt.js';
@@ -18,12 +18,8 @@ const mayDiscount = () => isAdmin() || shop().cashierDiscount;
 const inCart = pid => cart.lines.reduce((a, l) => a + (l.pid === pid ? l.qty : 0), 0);
 const active = () => all('products').filter(p => !p.off);
 
-function matches(p) {
-  if (cat && p.category !== cat) return false;
-  if (brand && p.brand !== brand) return false;
-  const q = query.trim().toLowerCase();
-  return !q || [p.name, p.nameAr, p.sku, p.brand].some(x => x && x.toLowerCase().includes(q));
-}
+const hit = (p, q) => !q || [p.name, p.nameAr, p.sku, p.brand].some(x => x && x.toLowerCase().includes(q));
+const matches = p => (!cat || p.category === cat) && (!brand || p.brand === brand) && hit(p, query.trim().toLowerCase());
 function room(p, want, current = 0) {
   if (!p || !p.track || shop().oversell) return;
   if (inCart(p.id) - current + want > p.stock + 1e-9) fail(t('Only {n} left of {x}', { n: fmtQty(p.stock), x: pname(p) }));
@@ -35,39 +31,50 @@ function add(p) {
   else cart.lines.push({ id: uid(), pid: p.id, name: p.name, nameAr: p.nameAr || '', sku: p.sku, qty: 1, price: p.price, cost: p.cost, zero: !!p.zero, disc: null, note: '' });
   draw(l?.id || cart.lines.at(-1).id);
 }
+function clearFind() { query = ''; const f = $('#find'); if (f) f.value = ''; suggest(); grid(); }
+/** Exact barcode first. Otherwise treat the text as a search and add it when only one product fits. */
 export function scan(code) {
   const c = code.trim().toLowerCase(); if (!c) return;
-  const hits = active().filter(p => p.sku?.toLowerCase() === c);
-  const list = hits.length ? hits : active().filter(matches);
-  if (list.length !== 1) return list.length ? undefined : fail(t('No product matches “{x}”', { x: code }));
-  query = ''; const s = $('#find'); if (s) s.value = '';
-  try { add(list[0]); } finally { grid(); }
+  const exact = active().filter(p => p.sku?.toLowerCase() === c), list = exact.length ? exact : active().filter(p => hit(p, c));
+  if (!list.length) fail(t('No product matches “{x}”', { x: code.trim() }));
+  if (list.length > 1) { const f = $('#find'); query = f.value = code.trim(); grid(); suggest(); f.focus(); return; }
+  try { add(list[0]); } finally { clearFind(); }
 }
 
 /* ---------- drawing ---------- */
-const tool = (act, ic, label, extra = '') => html`<button type="button" class="tool ${extra}" data-act="${act}" title="${label}">${icon(ic)}<span>${label}</span></button>`;
+const wide = matchMedia('(min-width:900px)');
+const TILES = 'fp-tiles';
+const tile = (act, ic, label, tone, extra = '') => html`<button type="button" class="tile ${tone} ${extra}" data-act="${act}">${icon(ic)}<span>${label}</span></button>`;
+const tiles = () => html`${tile('goBack', 'rewind', t('Go back'), 'sky')}${tile('logout', 'logout', t('Sign out'), '')}${tile('recent', 'clock', t('Recent sales'), 'vio')}
+  ${register() ? tile('register', 'xbox', t('Close shift'), 'red') : tile('register', 'play', t('Open shift'), 'grn')}${tile('shift', 'briefcase', t('Shift details'), 'grn')}${tile('calc', 'calc', t('Calculator'), 'grn')}
+  ${isAdmin() ? tile('findRet', 'back', t('Sale return'), 'red') : ''}${tile('help', 'help', t('Help'), 'grn')}${tile('theme', 'palette', t('Theme'), 'gold')}
+  ${document.fullscreenEnabled ? tile('full', 'full', t('Full screen'), 'vio') : ''}${tile('held', 'held', t('Held sales'), 'gry', 'held')}${tile('expense', 'wallet', t('Add expense'), 'gold')}`;
 
 export function render(el) {
   const cats = [...new Set(active().map(p => p.category).filter(Boolean))].sort();
   const brands = [...new Set(active().map(p => p.brand).filter(Boolean))].sort();
   if (!cats.includes(cat)) cat = ''; if (!brands.includes(brand)) brand = '';
+  const open = localStorage.getItem(TILES) !== '0';
   set(el, html`<div class="pos">
-    <div class="tools">
-      ${tool('held', 'pause', t('Held sales'), 'held')}${tool('recent', 'clock', t('Recent sales'))}
-      ${tool('register', 'drawer', t('Register'))}${tool('expense', 'wallet', t('Add expense'))}
-      ${tool('calc', 'calc', t('Calculator'))}${tool('keys', 'keyboard', t('Shortcuts'), 'wide')}${tool('full', 'full', t('Full screen'), 'wide')}
-    </div>
-    <section class="shelf" aria-label="${t('Products')}">
-      <div class="findbar"><div class="find">${icon('search')}<input id="find" type="search" value="${query}" placeholder="${t('Scan a barcode or search products')}" aria-label="${t('Scan a barcode or search products')}" data-input="find" autocomplete="off" enterkeyhint="done"></div>
-      ${brands.length ? html`<select data-change="brand" aria-label="${t('Brand')}"><option value="">${t('All brands')}</option>${brands.map(b => html`<option ${raw(b === brand ? 'selected' : '')}>${b}</option>`)}</select>` : ''}</div>
-      <div class="cats">${['', ...cats].map(c => html`<button type="button" data-act="cat" data-id="${c}" aria-pressed="${c === cat}">${c || t('All')}</button>`)}</div>
-      <div class="grid" id="grid"></div>
+    <section class="phead" aria-label="${t('Tools')}">
+      <div class="ptop"><span>${t('Location')}:</span><b dir="auto">${(lang() === 'ar' && shop().nameAr) || shop().name}</b>
+        <button type="button" class="sq" data-act="browse" aria-label="${t('Browse products')}">${icon('boxes')}</button><button type="button" class="sq" data-act="tiles" aria-expanded="${open}" aria-controls="tiles" aria-label="${t('Tools')}">${icon('menu')}</button></div>
+      <div class="tiles ${open ? '' : 'shut'}" id="tiles">${tiles()}</div>
     </section>
     <section class="slip" aria-label="${t('Current sale')}">
-      <button type="button" class="slipclose" data-act="slip">${icon('x')}${t('Back to products')}</button>
-      <div class="who"><button type="button" class="cust" data-act="pickCust"></button><button type="button" class="ibtn" data-act="newCust" aria-label="${t('Add customer')}" title="${t('Add customer')}">${icon('user')}</button></div>
+      <div class="entry">
+        <div class="combo who"><span class="cap">${icon('users')}</span><button type="button" class="cust" data-act="pickCust"></button><button type="button" class="cap plus" data-act="newCust" aria-label="${t('Add customer')}" title="${t('Add customer')}">${icon('plus')}</button></div>
+        <div class="combo"><input id="scan" type="text" placeholder="${t('Search by barcode')}" aria-label="${t('Search by barcode')}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
+        <div class="combo named"><input id="find" type="search" value="${query}" placeholder="${t('Search by product name')}" aria-label="${t('Search by product name')}" data-input="find" autocomplete="off" enterkeyhint="done">${isAdmin() ? html`<button type="button" class="cap plus" data-act="prod" aria-label="${t('Add product')}" title="${t('Add product')}">${icon('plus')}</button>` : ''}<div class="sugg" id="sugg" hidden></div></div>
+      </div>
       <div class="lines" id="lines"></div>
       <div class="sums" id="sums"></div>
+    </section>
+    <section class="shelf" aria-label="${t('Products')}">
+      <div class="shelftop"><b>${t('Products')}</b><button type="button" class="sq" data-act="browse" aria-label="${t('Close')}">${icon('x')}</button></div>
+      <div class="cats">${brands.length ? html`<select data-change="brand" aria-label="${t('Brand')}"><option value="">${t('All brands')}</option>${brands.map(b => html`<option ${raw(b === brand ? 'selected' : '')}>${b}</option>`)}</select>` : ''}${['', ...cats].map(c => html`<button type="button" data-act="cat" data-id="${c}" aria-pressed="${c === cat}">${c || t('All')}</button>`)}</div>
+      <div class="grid" id="grid"></div>
+      <button type="button" class="bar" data-act="browse"></button>
     </section>
     <div class="till">
       <div class="soft">
@@ -77,16 +84,24 @@ export function render(el) {
         <button type="button" class="act" data-act="hold">${icon('pause')}<span>${t('Hold')}</span></button>
         <button type="button" class="act" data-act="pay" data-id="credit">${icon('credit')}<span>${t('Credit sale')}</span></button>
       </div>
-      <div class="payable"><span>${t('Total payable')}</span><b id="total"></b></div>
-      <div class="pays">
-        <button type="button" class="pay" data-act="pay" data-id="split">${icon('split')}${t('Split')}</button>
-        <button type="button" class="pay" data-act="pay" data-id="card">${icon('card')}${t('Card')}</button>
-        <button type="button" class="pay go" data-act="pay" data-id="cash">${icon('cash')}${t('Cash')}</button>
+      <div class="paybar">
+        <div class="payable"><span>${t('Total payable')}</span><b id="total"></b></div>
+        <div class="pays">
+          <button type="button" class="pay" data-act="pay" data-id="split">${icon('split')}${t('Split')}</button>
+          <button type="button" class="pay" data-act="pay" data-id="card">${icon('card')}${t('Card')}</button>
+          <button type="button" class="pay go" data-act="pay" data-id="cash">${icon('cash')}${t('Cash')}</button>
+        </div>
       </div>
     </div>
-    <button type="button" class="bar" data-act="slip"></button>
   </div>`);
   grid(); draw();
+}
+/** On a phone the product grid is behind a button, so name search answers with a list under the box. */
+function suggest() {
+  const box = $('#sugg'); if (!box) return;
+  const q = query.trim().toLowerCase(), l = q && !wide.matches ? active().filter(p => hit(p, q)).sort((a, b) => pname(a).localeCompare(pname(b))).slice(0, 8) : [];
+  box.hidden = !q || wide.matches;
+  set(box, l.length ? l.map(p => html`<button type="button" data-act="add" data-id="${p.id}"><b dir="auto">${pname(p)}</b><span>${p.track ? (p.stock <= 0 ? t('Sold out') : t('{n} left', { n: fmtQty(p.stock) })) : ''}</span><em class="num">${fmt(p.price)}</em></button>`) : html`<div class="empty">${t('No product matches your search.')}</div>`);
 }
 
 function grid() {
@@ -113,12 +128,13 @@ function draw(hot) {
   const p = priced(), c = db.customers.get(cart.customerId), empty = !cart.lines.length;
   if (cart.customerId && !c) cart.customerId = '';
   const due = c ? customerDue(c.id) : 0;
-  set($('.cust'), html`${icon('users')}<span><b dir="auto">${c ? c.name : t('Walk-in customer')}</b>${c ? html`<small>${c.phone || ''}${due ? html` <em>${t('Owes {x}', { x: fmt(due) })}</em>` : ''}</small>` : ''}</span>`);
-  set($('#lines'), empty ? html`<div class="empty">${t('Scan or tap a product to start the sale.')}</div>` : html`<table><thead><tr><th>${t('Product')}</th><th>${t('Quantity')}</th><th class="r">${t('Subtotal')}</th><th><span class="vh">${t('Remove')}</span></th></tr></thead><tbody>${p.lines.map(l => html`<tr class="${l.id === hot ? 'hot' : ''}">
-      <td><button type="button" class="ln" data-act="line" data-id="${l.id}"><b dir="auto">${pname(l)}</b><small>${fmt(l.price)}${l.lineDisc ? html` <em>−${fmt(l.lineDisc)}</em>` : ''}${l.note ? html` <span dir="auto">${l.note}</span>` : ''}</small></button></td>
+  set($('.cust'), html`<span><b dir="auto">${c ? c.name : t('Walk-in customer')}</b>${c ? html`<small>${c.phone || ''}${due ? html` <em>${t('Owes {x}', { x: fmt(due) })}</em>` : ''}</small>` : ''}</span>${icon('down')}`);
+  set($('#lines'), html`<table><thead><tr><th><span class="hd">${t('Product')}<button type="button" class="tip" data-act="lineHelp" aria-label="${t('Help')}">${icon('info')}</button></span></th><th>${t('Quantity')}</th><th class="r">${t('Price')}</th><th class="r">${t('Subtotal')}</th><th><button type="button" class="ibtn stop" data-act="cancel" aria-label="${t('Clear')}" title="${t('Clear')}" ${raw(empty ? 'disabled' : '')}>${icon('x')}</button></th></tr></thead><tbody>${p.lines.map(l => html`<tr class="${l.id === hot ? 'hot' : ''}">
+      <td><button type="button" class="ln" data-act="line" data-id="${l.id}"><b dir="auto">${pname(l)}</b>${l.lineDisc || l.note ? html`<small>${l.lineDisc ? html`<em>−${fmt(l.lineDisc)}</em> ` : ''}<span dir="auto">${l.note}</span></small>` : ''}</button></td>
       <td><div class="qty"><button type="button" data-act="dec" data-id="${l.id}" aria-label="${t('Less')}">${icon('minus')}</button><input inputmode="decimal" value="${fmtQty(l.qty)}" data-change="qty" data-id="${l.id}" aria-label="${t('Quantity')}"><button type="button" data-act="inc" data-id="${l.id}" aria-label="${t('More')}">${icon('plus')}</button></div></td>
-      <td class="r num">${fmt(l.net)}</td>
-      <td><button type="button" class="ibtn" data-act="rm" data-id="${l.id}" aria-label="${t('Remove')} ${pname(l)}">${icon('x')}</button></td></tr>`)}</tbody></table>`);
+      <td class="r num pr">${fmt(l.price)}</td><td class="r num">${fmt(l.net)}</td>
+      <td><button type="button" class="ibtn" data-act="rm" data-id="${l.id}" aria-label="${t('Remove')} ${pname(l)}">${icon('x')}</button></td></tr>`)}</tbody></table>
+    ${empty ? html`<div class="wm">${shop().logo ? html`<img src="${shop().logo}" alt="">` : MARK}<p>${t('Scan or tap a product to start the sale.')}</p></div>` : ''}`);
   const adj = (act, label, v, sign = '') => html`<button type="button" class="adj" data-act="${act}"><span>${label}</span><b>${v ? sign + fmt(v) : html`<u>${t('Add')}</u>`}</b></button>`;
   set($('#sums'), html`<div class="adj"><span>${t('Items')}</span><b>${fmtQty(p.count)}</b></div><div class="adj"><span>${t('Subtotal')}</span><b>${fmt(p.subtotal)}</b></div>
     ${adj('disc', t('Discount'), p.discount, '−')}${adj('ship', t('Delivery'), p.shipping)}
@@ -127,8 +143,6 @@ function draw(hot) {
   set($('#total'), html`<small>${cur()}</small> ${fmt(p.total)}`);
   set($('.bar'), html`${icon('cart')}<span>${t('{n} items', { n: fmtQty(p.count) })}</span><b>${cur()} ${fmt(p.total)}</b>`);
   $$('.till .act, .till .pay').forEach(b => { b.disabled = empty; });
-  $('.pos').classList.toggle('has', !empty);
-  if (empty) $('.pos').classList.remove('open');
   const h = all('sales').filter(s => s.type === 'hold').length;
   $('.held').dataset.n = h || '';
   $('.hot')?.scrollIntoView({ block: 'nearest' });
@@ -137,11 +151,11 @@ function draw(hot) {
 
 /* ---------- cart editing ---------- */
 const line = id => cart.lines.find(l => l.id === id);
-inputs.find = el => { query = el.value; grid(); };
+inputs.find = el => { query = el.value; grid(); suggest(); };
 inputs.brand = el => { brand = el.value; grid(); };
 actions.cat = el => { cat = el.dataset.id; $$('.cats button').forEach(b => b.setAttribute('aria-pressed', b === el)); grid(); };
 actions.resetFind = () => { query = cat = brand = ''; render($('#main')); };
-actions.add = el => { const p = db.products.get(el.dataset.id); if (p) add(p); };
+actions.add = el => { const p = db.products.get(el.dataset.id); if (!p) return; const typed = !!el.closest('.sugg'); try { add(p); } finally { if (typed) clearFind(); } };
 actions.inc = el => { const l = line(el.dataset.id); room(db.products.get(l.pid), l.qty + 1, l.qty); l.qty = Math.round((l.qty + 1) * 1000) / 1000; draw(); };
 actions.dec = el => { const l = line(el.dataset.id); l.qty = Math.round((l.qty - 1) * 1000) / 1000; if (l.qty <= 0) cart.lines = cart.lines.filter(x => x !== l); draw(); };
 actions.rm = el => { cart.lines = cart.lines.filter(l => l.id !== el.dataset.id); draw(); };
@@ -152,7 +166,12 @@ inputs.qty = el => {
     room(db.products.get(l.pid), q, l.qty); l.qty = q;
   } finally { draw(); }
 };
-actions.slip = () => { $('.pos').classList.toggle('open'); };
+actions.browse = () => { if ($('.pos').classList.toggle('browse')) clearFind(); };
+actions.tiles = el => { const shut = $('#tiles').classList.toggle('shut'); el.setAttribute('aria-expanded', !shut); localStorage.setItem(TILES, shut ? '0' : '1'); };
+actions.goBack = () => { location.hash = isAdmin() ? '#/home' : '#/sales'; };
+actions.lineHelp = () => toast(t('Tap a product name to change its price, discount or note.'));
+// A product added from here goes straight into the sale. With no stock entered yet it only appears in the list.
+document.addEventListener('fp:newProduct', e => { if (!$('.pos')) return; const p = db.products.get(e.detail); render($('#main')); if (p && !p.off && (!p.track || p.stock >= 1 || shop().oversell)) add(p); });
 actions.cancel = async () => { if (await confirmBox(t('Clear this sale?'), t('All items will be removed from the cart.'), t('Clear sale'))) { cart = blank(); draw(); } };
 
 const discFields = d => html`<div class="two">${field(t('Discount'), 'value', d ? (d.type === 'pct' ? d.value : plain(d.value)) : '', { num: true, autofocus: true })}${field(t('Type'), 'type', d?.type || 'amt', { options: [['amt', cur()], ['pct', '%']] })}</div>`;
@@ -261,7 +280,7 @@ forms.pay = async () => {
   if (busy) return; busy = true;
   try {
     const p = priced(), reg = register();
-    if (!reg) fail(t('Open the register first.'));
+    if (!reg) fail(t('Open a shift first.'));
     if (p.total !== pay.total) { pay.total = p.total; drawPay(0); fail(t('The total changed. Check the payment again.')); }
     const s = settle(p.total, readPay());
     if (s.error) fail(t('Enter a valid amount.'));
@@ -280,8 +299,8 @@ forms.pay = async () => {
     const from = cart.from && db.sales.get(cart.from), sales = [sale], dels = {};
     if (from?.type === 'quote') sales.push({ ...from, convertedTo: no }); else if (from) dels.sales = [from.id];
     await commit({ sales, products, meta: [counters] }, dels);
-    cart = blank(); closeAll(); query = ''; render($('#main'));
-    showReceipt(sale, { fresh: true }).addEventListener('close', () => { if (matchMedia('(pointer:fine)').matches) $('#find')?.focus(); });
+    cart = blank(); closeAll(); query = ''; render($('#main')); $('#main').scrollTop = 0;
+    showReceipt(sale, { fresh: true }).addEventListener('close', () => { if (matchMedia('(pointer:fine)').matches) $('#scan')?.focus(); });
   } finally { busy = false; }
 };
 
@@ -293,7 +312,7 @@ async function park(type, note) {
   const n = keep ? null : nextNo(type);
   const doc = { id: keep ? old.id : uid(), no: keep ? old.no : n.no, type, ts: Date.now(), ...snapshot(priced()), payments: [], due: 0, change: 0 };
   await commit({ sales: [doc], ...(n ? { meta: [n.counters] } : {}) }, old && !keep && old.type !== 'quote' ? { sales: [old.id] } : {});
-  cart = blank(); closeAll(); render($('#main'));
+  cart = blank(); closeAll(); render($('#main')); $('#main').scrollTop = 0;
   return doc;
 }
 actions.hold = () => { if (cart.lines.length) modal(t('Hold sale'), html`<form data-form="hold">${field(t('Name or note to find it later'), 'note', cart.note, { autofocus: true, max: 80 })}<div class="acts"><button class="btn go">${t('Hold')}</button></div></form>`, { size: 'sm' }); };
@@ -342,7 +361,9 @@ actions.ck = el => {
 const KEYS = [['F2', 'Search products', () => { const f = $('#find'); f?.focus(); f?.select(); }], ['F4', 'Choose customer', () => actions.pickCust()],
   ['F6', 'Hold sale', () => actions.hold()], ['F7', 'Held sales', () => actions.held()], ['F8', 'Pay by card', () => $('[data-act=pay][data-id=card]')?.click()],
   ['F9', 'Pay by cash', () => $('[data-act=pay][data-id=cash]')?.click()], ['F10', 'Split payment', () => $('[data-act=pay][data-id=split]')?.click()]];
-actions.keys = () => modal(t('Shortcuts'), html`<dl class="keys">${KEYS.map(([k, l]) => html`<div><dt><kbd>${k}</kbd></dt><dd>${t(l)}</dd></div>`)}<div><dt><kbd>Enter</kbd></dt><dd>${t('Add the scanned product, or complete the payment')}</dd></div></dl>`, { size: 'sm' });
+actions.help = () => modal(t('Help'), html`<ol class="how"><li>${t('Scan a barcode, or type part of the product name and tap it.')}</li><li class="phone">${t('The boxes button at the top opens all products with pictures.')}</li><li>${t('Tap a product name to change its price, discount or note.')}</li>
+  <li>${t('Hold keeps a sale for later. Find it again in Held sales.')}</li><li>${t('Take the money with Cash or Card. Split takes both.')}</li><li>${t('At the end of the day, count the drawer and close the shift.')}</li></ol>
+  <dl class="keys">${KEYS.map(([k, l]) => html`<div><dt><kbd>${k}</kbd></dt><dd>${t(l)}</dd></div>`)}<div><dt><kbd>Enter</kbd></dt><dd>${t('Add the scanned product, or complete the payment')}</dd></div></dl>`, { size: 'sm' });
 
 export function onKey(e) {
   if (location.hash !== '#/pos' || !$('.pos')) return;
@@ -353,8 +374,9 @@ export function onKey(e) {
   }
   const k = KEYS.find(x => x[0] === e.key);
   if (k) { e.preventDefault(); return k[2](); }
-  const f = $('#find');
-  if (e.target === f && e.key === 'Enter') { e.preventDefault(); try { scan(f.value); f.select(); } catch (err) { toast(err.message, 'bad'); f.select(); } return; }
-  // Barcode scanners type like a keyboard: send stray typing to the search box.
+  const f = $('#scan'), box = e.target.id === 'scan' || e.target.id === 'find' ? e.target : null;
+  if (box && e.key === 'Enter') { e.preventDefault(); try { scan(box.value); f.value = ''; } catch (err) { toast(err.message, 'bad'); box.select(); } return; }
+  if (e.key === 'Escape' && $('.browse')) return actions.browse();
+  // Barcode scanners type like a keyboard: send stray typing to the barcode box.
   if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && !(e.key === ' ' && e.target.tagName === 'BUTTON')) { f.value = ''; f.focus(); }
 }

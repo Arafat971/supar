@@ -1,6 +1,7 @@
 import { open, db, all, commit, shop, uid, onRemoteChange } from './db.js';
-import { html, icon, $, $$, set, actions, forms, field, check, fail, wire, closeAll } from './ui.js';
-import { t, lang, setLang, LANGS } from './i18n.js';
+import { html, icon, MARK, $, $$, set, actions, forms, field, check, fail, wire, closeAll } from './ui.js';
+import { t, lang, setLang } from './i18n.js';
+import { langs } from './theme.js';
 import { me, signIn, signOut, isAdmin, pinHash } from './session.js';
 import { readShop, makeStaff, settings } from './settings.js';
 import { demo } from './demo.js';
@@ -14,13 +15,11 @@ const ROUTES = {
   pos: ['cart', 'POS', pos.render], home: ['grid', 'Dashboard', rep.dashboard, 1], sales: ['receipt', 'Sales', sales.render], products: ['box', 'Products', stock.products, 1],
   purchases: ['truck', 'Purchases', stock.purchases, 1], customers: ['users', 'Customers', people.customers], expenses: ['wallet', 'Expenses', people.expenses, 1], reports: ['chart', 'Reports', rep.reports, 1], settings: ['gear', 'Settings', settings, 1],
 };
-const LOGO = html`<svg class="mark" viewBox="0 0 40 32" aria-hidden="true"><path d="M8 0h5L7 32H2zM17 0h9l-6 32h-9zM30 0h3l-6 32h-3zM36 0h3l-6 32h-3z"/></svg>`;
-const langs = () => html`<div class="langs" role="group" aria-label="Language">${LANGS.map(([k, n]) => html`<button type="button" data-act="lang" data-id="${k}" lang="${k}" aria-pressed="${k === lang()}">${n}</button>`)}</div>`;
-actions.lang = el => { setLang(el.dataset.id); draw(); };
+actions.lang = el => { setLang(el.dataset.id); closeAll(); draw(); };
 
 /* ---------- first run ---------- */
 function setup(el) {
-  set(el, html`<div class="gate"><div class="gatebox wide"><div class="brand">${LOGO}<b>FAST POS</b>${langs()}</div>
+  set(el, html`<div class="gate"><div class="gatebox wide"><div class="brand">${MARK}<b>FAST POS</b>${langs()}</div>
     <h1>${t('Set up your shop')}</h1>
     <div class="try"><div><b>${t('Just looking?')}</b><p>${t('Start with sample products and two weeks of sales. You can erase it later in Settings.')}</p></div><button type="button" class="btn go lg" data-act="demo">${t('Try the demo shop')}</button></div>
     <form data-form="setup">${field(t('Shop name'), 'name', '', { required: true, max: 80 })}${field(t('Arabic name'), 'nameAr', '', { max: 80, attrs: 'dir="rtl" lang="ar"' })}
@@ -53,7 +52,7 @@ actions.demo = async el => {
 let who = '', tries = 0, until = 0;
 function login(el) {
   const l = all('staff'); if (!db.staff.has(who)) who = l[0].id;
-  set(el, html`<div class="gate"><div class="gatebox"><div class="brand">${LOGO}<b>FAST POS</b>${langs()}</div><h1 dir="auto">${shop().name}</h1>
+  set(el, html`<div class="gate"><div class="gatebox"><div class="brand">${MARK}<b>FAST POS</b>${langs()}</div><h1 dir="auto">${shop().name}</h1>
     <form data-form="login"><div class="chips">${l.map(u => html`<button type="button" data-act="who" data-id="${u.id}" aria-pressed="${u.id === who}" dir="auto">${u.name}</button>`)}</div>
     ${field(t('PIN'), 'pin', '', { type: 'password', required: true, autofocus: true, attrs: 'inputmode="numeric" maxlength="8"', cls: 'pinf', hint: shop().demo ? t('Demo PINs: Admin 1234, Cashier 1111') : '' })}
     <div class="pad" dir="ltr">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? html`<span></span>` : html`<button type="button" data-act="pk" data-id="${k}" aria-label="${k === '⌫' ? t('Delete') : k}">${k}</button>`)}</div>
@@ -75,9 +74,9 @@ function draw() {
   const app = $('#app'); document.title = shop() ? `${shop().name} | FAST POS` : 'FAST POS';
   if (!shop()) return setup(app);
   if (!me()) return login(app);
-  set(app, html`<nav class="rail" aria-label="${t('Menu')}"><div class="brand">${LOGO}<b>FAST POS</b></div>
+  set(app, html`<nav class="rail" aria-label="${t('Menu')}"><div class="brand">${MARK}<b>FAST POS</b></div>
       ${Object.entries(ROUTES).filter(([, r]) => !r[3] || isAdmin()).map(([k, r]) => html`<a href="#/${k}" data-k="${k}">${icon(r[0])}<span>${t(r[1])}</span></a>`)}
-      <button type="button" class="out" data-act="logout">${icon('lock')}<span>${t('Lock')}</span></button></nav>
+      <button type="button" class="out" data-act="logout">${icon('logout')}<span>${t('Sign out')}</span></button></nav>
     <div class="work"><header class="top"><button type="button" class="ibtn burger" data-act="menu" aria-label="${t('Menu')}">${icon('menu')}</button><b class="shopn" dir="auto">${shop().name}</b><span class="mut" dir="auto">${me().name}</span><time id="clock"></time>${langs()}</header><main id="main" tabindex="-1"></main></div><div class="veil" data-act="menu"></div>`);
   route();
 }

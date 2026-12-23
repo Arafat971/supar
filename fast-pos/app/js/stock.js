@@ -68,9 +68,11 @@ forms.prod = async v => {
   if (!v.name.trim()) fail(t('Enter a name.'));
   const clash = all('products').find(p => p.id !== v.id && p.sku.toLowerCase() === sku.toLowerCase());
   if (clash) fail(t('{x} already uses this barcode.', { x: pname(clash) }));
-  await commit({ products: [{ id: old?.id || uid(), name: v.name.trim(), nameAr: v.nameAr.trim(), sku, category: v.category.trim(), brand: v.brand.trim(), price: amount(v.price, t('Selling price')), cost: amount(v.cost, t('Cost'), { empty: 0 }),
+  const id = old?.id || uid();
+  await commit({ products: [{ id, name: v.name.trim(), nameAr: v.nameAr.trim(), sku, category: v.category.trim(), brand: v.brand.trim(), price: amount(v.price, t('Selling price')), cost: amount(v.cost, t('Cost'), { empty: 0 }),
     stock: num(v.stock, t('Stock')), alert: num(v.alert, t('Warn when stock reaches')), track: !!v.track, zero: !!v.zero, off: !!v.off, img }] });
   closeTop(); if ($('#plist')) products($('#main')); toast(t('Product saved'));
+  if (!old) document.dispatchEvent(new CustomEvent('fp:newProduct', { detail: id }));
 };
 
 const COLS = ['name', 'name_ar', 'barcode', 'category', 'brand', 'price', 'cost', 'stock', 'alert', 'track_stock', 'zero_rated'];
