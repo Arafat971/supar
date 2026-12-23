@@ -163,7 +163,9 @@ main{flex:1}
 .made b{overflow-wrap:anywhere;font-size:18px}
 .made~.buttons a{color:inherit}
 .refused{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;padding:14px 20px;border-radius:14px;background:#e3f6f0;color:var(--ink);text-decoration:none}
-.refused:hover{background:#d3f0e7}
+a.refused:hover{background:#d3f0e7}
+div.refused{flex-wrap:wrap}
+.refused a{color:var(--green-text);white-space:nowrap}
 .refused b{color:var(--green-text)}
 .buttons{display:flex;flex-wrap:wrap;gap:12px}
 .buttons .pill{min-height:50px;padding:0 26px;font-size:15px}

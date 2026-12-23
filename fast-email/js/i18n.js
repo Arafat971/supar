@@ -77,6 +77,7 @@ const STRINGS = {
     sharedText:
       'Get a new @gmail.com address with its own inbox here in FAST EMAIL. Sign-up codes sent to it arrive in that inbox. You need no password and no Gmail account.',
     sharedMake: 'New Gmail address',
+    sharedMore: 'How it works',
     sharedMaking: 'Making it…',
     sharedNote:
       'The address works for 24 hours. After two weeks someone else may get it, so don’t use it for an account you want to keep. All these addresses belong to one Gmail mailbox, so a website may say the email is already in use. The owner of FAST EMAIL can read that mailbox.',
@@ -193,6 +194,7 @@ const STRINGS = {
     sharedText:
       'নতুন একটি @gmail.com ঠিকানা নিন, FAST EMAIL-এই তার আলাদা ইনবক্স থাকবে। এই ঠিকানায় পাঠানো OTP সেই ইনবক্সে আসবে। পাসওয়ার্ড বা Gmail অ্যাকাউন্ট লাগবে না।',
     sharedMake: 'নতুন Gmail ঠিকানা',
+    sharedMore: 'কীভাবে চলে',
     sharedMaking: 'বানানো হচ্ছে…',
     sharedNote:
       'ঠিকানাটি ২৪ ঘণ্টা চলে। দুই সপ্তাহ পর এটি অন্য কেউ পেতে পারে, তাই যে অ্যাকাউন্ট রেখে দিতে চান, তাতে এটি দেবেন না। সব ঠিকানা একই Gmail মেইলবক্সের, তাই কোনো ওয়েবসাইট বলতে পারে ইমেইলটি আগেই ব্যবহার হয়েছে। FAST EMAIL-এর মালিক সেই মেইলবক্স পড়তে পারেন।',

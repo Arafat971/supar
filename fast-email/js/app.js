@@ -353,8 +353,16 @@ function renderForm() {
     </form>`;
 }
 
+// Makes a Gmail address on the spot if the site can, otherwise leads to the page about it.
 const refusedHtml = () =>
-  `<a class="refused" href="#/gmail"><span>${t('refused')} <b>${t('refusedLink')}</b></span>${icon('next')}</a>`;
+  gmailReady
+    ? `<div class="refused"><span>${t('refused')} <a href="#/gmail">${t('sharedMore')}</a></span><button class="pill pill-green" data-act="new-gmail" ${gmailBusy ? 'disabled' : ''}>${icon('plus')}${t(gmailBusy ? 'sharedMaking' : 'sharedMake')}</button></div>`
+    : `<a class="refused" href="#/gmail"><span>${t('refused')} <b>${t('refusedLink')}</b></span>${icon('next')}</a>`;
+
+function renderRefused() {
+  const node = $('.refused', main);
+  if (node) node.outerHTML = refusedHtml();
+}
 
 function renderGmail() {
   const holder = $('#gmail');
@@ -404,12 +412,12 @@ function submitGmail() {
   else $('[name="gmail"]', main).focus();
 }
 
-async function openGmail() {
-  const current = gmail;
+async function findGmail() {
   const ready = await hasGmail();
-  const changed = ready !== Boolean(gmailReady);
+  if (ready === Boolean(gmailReady)) return;
   gmailReady = ready;
-  if (!changed || gmail !== current) return;
+  renderRefused();
+  if (!gmail) return;
   gmail.text = $('[name="gmail"]', main).value.trim();
   const typing = document.activeElement?.name === 'gmail';
   renderGmail();
@@ -498,7 +506,7 @@ function onRoute(event) {
   }
   if (route.page === 'change') openForm();
   renderMain();
-  if (route.page === 'gmail') openGmail();
+  if (['home', 'change', 'gmail'].includes(route.page)) findGmail();
   if (!event) return;
   const heading = route.page === 'home' ? null : $('h1', main);
   if (heading) {
@@ -874,6 +882,7 @@ const ACTIONS = {
     }
     gmailBusy = true;
     renderGmail();
+    renderRefused();
     try {
       const box = await createGmailBox();
       addBox(box);
@@ -884,6 +893,7 @@ const ACTIONS = {
     }
     gmailBusy = false;
     renderGmail();
+    renderRefused();
   },
   'delete-box'() {
     if (inbox.messages.length) askDelete(state.active);
