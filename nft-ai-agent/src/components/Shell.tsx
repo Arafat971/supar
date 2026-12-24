@@ -389,7 +389,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <button
         onClick={() => nav('/assistant')}
         aria-label="New AI chat"
-        className="fixed bottom-20 right-4 z-40 grid h-13 w-13 place-items-center rounded-2xl bg-gradient-to-br from-neon-purple to-electric-deep p-3.5 text-white shadow-[0_10px_30px_-8px_rgba(139,92,246,0.7)] transition-transform hover:scale-105 lg:hidden"
+        className="fixed bottom-20 right-4 z-40 grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-neon-purple to-electric-deep p-3.5 text-white shadow-[0_10px_30px_-8px_rgba(139,92,246,0.7)] transition-transform hover:scale-105 lg:hidden"
       >
         <Icon name="chat" size={22} />
       </button>
