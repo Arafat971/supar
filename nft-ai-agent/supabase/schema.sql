@@ -542,6 +542,14 @@ drop policy if exists platform_settings_write on public.platform_settings;
 create policy platform_settings_write on public.platform_settings
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
+-- Per-user notification preferences (key = 'notifications_<uid>'): each user
+-- may read/write ONLY their own key; platform-wide keys stay admin-only.
+drop policy if exists platform_settings_user_prefs on public.platform_settings;
+create policy platform_settings_user_prefs on public.platform_settings
+  for all to authenticated
+  using (key = 'notifications_' || auth.uid()::text)
+  with check (key = 'notifications_' || auth.uid()::text);
+
 -- api_usage: users read/insert their own; admins read all; edge functions use
 -- the service role (bypasses RLS) for aggregation.
 drop policy if exists api_usage_own on public.api_usage;

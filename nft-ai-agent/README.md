@@ -66,6 +66,7 @@ Other scripts: `npm run build` (typecheck + production bundle),
    supabase functions deploy ai-chat
    supabase functions deploy generate-artwork
    supabase functions deploy agent-scheduler --no-verify-jwt
+   supabase functions deploy push-notify --no-verify-jwt
    ```
 
    The interface ships with an **EN/AR language toggle** (top bar and sign-in
