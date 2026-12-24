@@ -105,7 +105,10 @@ declare
   admin_count integer;
 begin
   if new.role is distinct from old.role or new.status is distinct from old.status then
-    if not public.is_admin() then
+    -- Bootstrap: the SQL editor (session_user = postgres, table owner) may set
+    -- the FIRST admin. Every API path (PostgREST/edge → session_user =
+    -- authenticator) still requires an admin caller — no self-promotion.
+    if not public.is_admin() and session_user <> 'postgres' then
       raise exception 'Only administrators can change roles or account status';
     end if;
     if new.role <> 'admin' or new.status = 'suspended' then
