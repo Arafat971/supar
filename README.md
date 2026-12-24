@@ -2,6 +2,8 @@
 
 A responsive English/Arabic customer storefront and admin workbench. The front end is `index.html`; the Supabase Postgres model, RLS policies, seed catalogue and secure transactional RPCs are in `supabase/schema.sql`. Edge Functions are in `supabase/functions/`.
 
+> **Companion app:** the **NFT AI AGENT** platform lives in [`nft-ai-agent/`](./nft-ai-agent/) — a separate React + TypeScript + Tailwind SaaS (dashboard, AI assistant, creator studio, market research, admin, agent automation) with its own Supabase schema, edge functions and Expo mobile scaffold. It does not modify or depend on this FUN PLACE app; see [`nft-ai-agent/README.md`](./nft-ai-agent/README.md).
+
 ## Current cloud setup (20 Dec 2026)
 
 - Supabase project `sedokatijghilxbimtyc` is active (eu-west-1). Migration `20261220035908` (`fun_place_core_platform`) is present; read-only checks returned 8 products, 6 menu items, 186 future sessions and 1 active coupon.
