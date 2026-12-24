@@ -4,6 +4,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { useApp } from '../lib/store';
 import { demoArtworkSvg } from '../lib/demoData';
+import { ArtImg } from '../components/ArtImg';
 import {
   Badge,
   Button,
@@ -181,7 +182,7 @@ export default function Collections() {
               <Card key={c.id} hover className="flex flex-col overflow-hidden">
                 <div className="relative h-36 overflow-hidden bg-gradient-to-br from-ink-700 to-ink-900">
                   {coverUrl ? (
-                    <img src={coverUrl} alt={`${c.name} cover`} className="h-full w-full object-cover opacity-90" />
+                    <ArtImg src={coverUrl} alt={`${c.name} cover`} className="h-full w-full object-cover opacity-90" />
                   ) : (
                     <div className="grid h-full place-items-center text-3xl opacity-40">🗂️</div>
                   )}
@@ -326,7 +327,7 @@ export default function Collections() {
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {artworksIn(viewing.id).map((a) => (
                   <div key={a.id} className="overflow-hidden rounded-xl border border-white/10">
-                    <img src={a.imageUrl} alt={a.title} className="aspect-square w-full object-cover" />
+                    <ArtImg src={a.imageUrl} alt={a.title} className="aspect-square w-full object-cover" />
                     <div className="truncate px-2 py-1.5 text-[11.5px] font-semibold text-white/80">{a.title}</div>
                   </div>
                 ))}
@@ -347,7 +348,7 @@ export default function Collections() {
                 const inThis = a.collectionId === assignFor.id;
                 return (
                   <div key={a.id} className="flex items-center gap-3 rounded-xl border border-white/[0.06] p-2.5">
-                    <img src={a.imageUrl} alt="" className="h-11 w-11 rounded-lg object-cover" />
+                    <ArtImg src={a.imageUrl} alt="" className="h-11 w-11 rounded-lg object-cover" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-[13.5px] font-semibold text-white">{a.title}</div>
                       <div className="text-[11.5px] text-white/40">

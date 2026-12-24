@@ -94,8 +94,9 @@ App Store checklist:
 push:
 
 1. `eas notification:credentials` (or let EAS handle FCM/APNs keys).
-2. On login, request permissions and upload the Expo push token to your backend
-   (suggested table: `push_tokens` — not yet in the schema).
+2. Tap **Enable push notifications** in the Profile tab — it requests OS
+   permission and uploads the Expo push token to the `push_tokens` table
+   (already in `../supabase/schema.sql`, RLS owner-only).
 3. Wire the scheduled report/announcement senders server-side (Edge Functions).
 4. Users control preferences in Profile → Notification preferences (stored per
    user in `platform_settings`).

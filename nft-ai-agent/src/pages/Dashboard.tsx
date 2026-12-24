@@ -1,4 +1,5 @@
 // Advanced dashboard: stats, interactive analytics, quick actions, activity.
+// Localised (EN/AR) via useLang.
 
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -8,6 +9,7 @@ import { AreaChart, Sparkline, type SeriesPoint } from '../components/charts';
 import { Badge, Button, Card, DemoBadge, EmptyState, Field, Icon, Input, Modal, SectionHeader, Select, Textarea, useToast } from '../components/ui';
 import { DEMO_SOURCE } from '../lib/market';
 import { nowIso } from '../lib/format';
+import { useLang } from '../i18n';
 
 type Range = '7d' | '30d' | '90d';
 
@@ -18,6 +20,7 @@ function daysAgoIso(days: number): number {
 export default function Dashboard() {
   const { data, mode, saveProject, log } = useApp();
   const { user } = useAuth();
+  const { t } = useLang();
   const nav = useNavigate();
   const toast = useToast();
   const [range, setRange] = useState<Range>('30d');
@@ -77,10 +80,10 @@ export default function Dashboard() {
     try {
       const res = await saveProject({ name: pname, description: pdesc, status: pstatus, tags: [] });
       if (!res.ok) {
-        toast(res.error ?? 'Could not save project.', 'error');
+        toast(res.error ?? t('Could not save project.'), 'error');
         return;
       }
-      toast('Project created.', 'success');
+      toast(t('Project created.'), 'success');
       setNewProject(false);
       setPname('');
       setPdesc('');
@@ -97,6 +100,15 @@ export default function Dashboard() {
     { label: 'AI Research Reports', value: stats.reports, icon: 'doc', tint: 'from-emerald-400/25 to-emerald-400/5', go: '/reports' },
   ] as const;
 
+  const quickActions = [
+    { icon: 'spark', label: 'Generate with AI Assistant', go: '/assistant' },
+    { icon: 'image', label: 'Create artwork & metadata', go: '/creator' },
+    { icon: 'search', label: 'Research a collection', go: '/research' },
+    { icon: 'chart', label: 'Open market analyzer', go: '/market' },
+    { icon: 'star', label: 'Manage watchlist', go: '/watchlist' },
+    { icon: 'bot', label: 'Agent automation center', go: '/agents' },
+  ];
+
   return (
     <div className="space-y-6">
       {/* Welcome */}
@@ -106,21 +118,21 @@ export default function Dashboard() {
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="mb-1.5 flex flex-wrap items-center gap-2">
-              <Badge tone="info">{isDemo ? 'Local demo mode' : 'Supabase live'}</Badge>
+              <Badge tone="info">{isDemo ? t('Local demo mode') : t('Supabase live')}</Badge>
               {isDemo && <DemoBadge />}
             </div>
             <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
-              Welcome to <span className="grad-text">{data.platform.siteName}</span>.
+              {t('Welcome to')} <span className="grad-text">{data.platform.siteName}</span>.
             </h1>
             <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-white/55">
-              {user?.displayName ? `Hello, ${user.displayName}. ` : ''}
-              {data.platform.homepageHero && user?.displayName ? '' : data.platform.homepageHero} Your workspace at a
-              glance — everything below comes from your saved records, not from live market feeds.
+              {user?.displayName ? `${t('Hello')}, ${user.displayName}. ` : ''}
+              {data.platform.homepageHero && user?.displayName ? '' : data.platform.homepageHero}{' '}
+              {t('Your workspace at a glance — everything below comes from your saved records, not from live market feeds.')}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button onClick={() => setNewProject(true)} icon={<Icon name="plus" size={15} />}>New project</Button>
-            <Button variant="ghost" onClick={() => nav('/assistant')} icon={<Icon name="chat" size={15} />}>Ask AI</Button>
+            <Button onClick={() => setNewProject(true)} icon={<Icon name="plus" size={15} />}>{t('New project')}</Button>
+            <Button variant="ghost" onClick={() => nav('/assistant')} icon={<Icon name="chat" size={15} />}>{t('Ask AI')}</Button>
           </div>
         </div>
       </div>
@@ -138,7 +150,7 @@ export default function Dashboard() {
               </div>
               <div className="mt-3.5 font-display text-3xl font-bold text-white">{s.value}</div>
               <div className="mt-1 flex items-center justify-between">
-                <span className="text-[12.5px] text-white/50">{s.label}</span>
+                <span className="text-[12.5px] text-white/50">{t(s.label)}</span>
                 <Icon name="arrow" size={13} className="text-white/25 transition-transform group-hover:translate-x-1 group-hover:text-electric" />
               </div>
             </button>
@@ -150,8 +162,8 @@ export default function Dashboard() {
       <div className="grid gap-4 xl:grid-cols-[1.7fr_1fr]">
         <Card className="p-4 sm:p-5">
           <SectionHeader
-            title="Workspace analytics"
-            sub={`Creation activity over time · source: ${sourceLabel}`}
+            title={t('Workspace analytics')}
+            sub={`${t('Creation activity over time')} · source: ${sourceLabel}`}
             actions={
               <div className="flex gap-1 rounded-lg border border-white/10 bg-black/30 p-1">
                 {(['7d', '30d', '90d'] as Range[]).map((r) => (
@@ -181,16 +193,9 @@ export default function Dashboard() {
         </Card>
 
         <Card className="p-4 sm:p-5">
-          <SectionHeader title="Quick actions" sub="Jump straight into a workflow" />
+          <SectionHeader title={t('Quick actions')} sub={t('Jump straight into a workflow')} />
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1">
-            {[
-              { icon: 'spark', label: 'Generate with AI Assistant', go: '/assistant' },
-              { icon: 'image', label: 'Create artwork & metadata', go: '/creator' },
-              { icon: 'search', label: 'Research a collection', go: '/research' },
-              { icon: 'chart', label: 'Open market analyzer', go: '/market' },
-              { icon: 'star', label: 'Manage watchlist', go: '/watchlist' },
-              { icon: 'bot', label: 'Agent automation center', go: '/agents' },
-            ].map((a) => (
+            {quickActions.map((a) => (
               <button
                 key={a.label}
                 onClick={() => nav(a.go)}
@@ -199,7 +204,7 @@ export default function Dashboard() {
                 <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-neon-purple/30 to-electric/20 text-white">
                   <Icon name={a.icon} size={15} />
                 </span>
-                <span className="flex-1">{a.label}</span>
+                <span className="flex-1">{t(a.label)}</span>
                 <Icon name="arrow" size={13} className="text-white/25 transition-transform group-hover:translate-x-1" />
               </button>
             ))}
@@ -211,16 +216,16 @@ export default function Dashboard() {
       <div className="grid gap-4 xl:grid-cols-[1.7fr_1fr]">
         <Card className="p-4 sm:p-5">
           <SectionHeader
-            title="Recent activities"
-            sub="Everything your workspace has done lately"
+            title={t('Recent activities')}
+            sub={t('Everything your workspace has done lately')}
             actions={
               <Button variant="subtle" size="sm" onClick={() => nav('/settings')}>
-                Data & privacy
+                {t('Data & privacy')}
               </Button>
             }
           />
           {recent.length === 0 ? (
-            <EmptyState icon="🕓" title="No activity yet" desc="Actions you take will appear here." />
+            <EmptyState icon="🕓" title={t('No activity yet')} desc={t('Actions you take will appear here.')} />
           ) : (
             <ul className="divide-y divide-white/[0.06]">
               {recent.map((a) => (
@@ -243,16 +248,16 @@ export default function Dashboard() {
 
         <Card className="p-4 sm:p-5">
           <SectionHeader
-            title="Pending approvals"
-            sub="Agents never act on these without you"
+            title={t('Pending approvals')}
+            sub={t('Agents never act on these without you')}
             actions={
               <Button variant="subtle" size="sm" onClick={() => nav('/agents')}>
-                Open center
+                {t('Open center')}
               </Button>
             }
           />
           {data.approvals.filter((a) => a.status === 'pending').length === 0 ? (
-            <EmptyState icon="✅" title="Nothing pending" desc="Approval requests from agents will wait here." />
+            <EmptyState icon="✅" title={t('Nothing pending')} desc={t('Approval requests from agents will wait here.')} />
           ) : (
             <ul className="space-y-2.5">
               {data.approvals
@@ -274,28 +279,28 @@ export default function Dashboard() {
       </div>
 
       {/* New project modal */}
-      <Modal open={newProject} onClose={() => setNewProject(false)} title="New NFT project">
+      <Modal open={newProject} onClose={() => setNewProject(false)} title={t('New NFT project')}>
         <div className="space-y-4">
-          <Field label="Project name">
-            <Input value={pname} onChange={(e) => setPname(e.target.value)} placeholder="e.g. Neon Glyphs" autoFocus />
+          <Field label={t('Project name')}>
+            <Input value={pname} onChange={(e) => setPname(e.target.value)} placeholder={t('e.g. Neon Glyphs')} autoFocus />
           </Field>
-          <Field label="Description">
-            <Textarea value={pdesc} onChange={(e) => setPdesc(e.target.value)} placeholder="What is this project about?" />
+          <Field label={t('Description')}>
+            <Textarea value={pdesc} onChange={(e) => setPdesc(e.target.value)} placeholder={t('What is this project about?')} />
           </Field>
-          <Field label="Status">
+          <Field label={t('Status')}>
             <Select value={pstatus} onChange={(e) => setPstatus(e.target.value as typeof pstatus)}>
-              <option value="idea">Idea</option>
-              <option value="draft">Draft</option>
-              <option value="in_progress">In progress</option>
-              <option value="complete">Complete</option>
+              <option value="idea">{t('Idea')}</option>
+              <option value="draft">{t('Draft')}</option>
+              <option value="in_progress">{t('In progress')}</option>
+              <option value="complete">{t('Complete')}</option>
             </Select>
           </Field>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setNewProject(false)}>
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button onClick={createProject} loading={saving} disabled={!pname.trim()}>
-              Create project
+              {t('Create project')}
             </Button>
           </div>
         </div>

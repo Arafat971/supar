@@ -184,3 +184,23 @@ devices. No native app has been published.
 internal demo and staging. It is not yet production-ready** until the
 checklist in §6 is completed and the untested items in §5 are exercised with
 real credentials.
+
+---
+
+## 9. Progress update — same day (2026-12-24)
+
+Completed after the sections above were written:
+
+| Change | Details |
+|--------|---------|
+| ✅ Storage upload flow | Live mode uploads artwork images (≤5 MB) to the private `nft-artworks` bucket under `<uid>/…`; display resolves paths to 24-hour signed URLs (`ArtImg` component, honest placeholder when inaccessible). Upload failures block the save with a real error. |
+| ✅ Privacy Policy & Terms | `/privacy` and `/terms` pages, linked from the sign-in screen (and cross-linked to each other). |
+| ✅ Edge-function CORS control | `ALLOWED_ORIGINS` secret (comma-separated exact origins) is honoured per request; `*` remains the development default. |
+| ✅ Security headers | `vercel.json` + `netlify.toml` ship CSP, HSTS, `X-Frame-Options: DENY`, `nosniff`, Referrer-Policy and Permissions-Policy for this app's own deploy. |
+| ✅ Auth rate-limit UX | Sign-in locks for 30 s after 5 consecutive client-side failures (Supabase server-side limits still apply). |
+| ✅ EN/AR interface (partial) | Language toggle in the top bar and on the sign-in screen; full RTL layout for shell, auth and dashboard; Arabic dictionary covering navigation, shell chrome, sign-in, dashboard and confirm-dialog buttons. **Feature pages (assistant, creator, research, market, admin…) remain English — next translation pass.** |
+| ✅ Agent scheduler function | `supabase/functions/agent-scheduler`: recovers tasks stuck >24 h, rolls up daily activity into `api_usage`; guarded by `AGENT_CRON_SECRET`; pg_cron schedule snippet in the file header. |
+| ✅ Push notifications (plumbing) | `push_tokens` table (RLS, owner-only) in schema; mobile Profile has an "Enable push notifications" button wired to `expo-notifications` with honest permission/error handling. Sender jobs remain to be written. |
+| ✅ Admin action audit | `admin_set_role` / `admin_set_status` now write `activity_logs` entries (actor + target). |
+| ⏸ Dedicated Supabase project | Creation blocked by the account's free-project limit (2/2); schema, functions and config are staged and will be applied once a slot is freed. FUN PLACE's project was deliberately not touched (schema collision would break its auth triggers). |
+| ❌ Dropped by decision | Billing (item 9) — plans stay configurable, payments stay disabled. |

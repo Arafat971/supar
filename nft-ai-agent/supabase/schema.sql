@@ -149,6 +149,12 @@ begin
   update public.profiles
      set role = new_role, updated_at = now()
    where id = target_user;
+
+  -- Audit trail: role changes are recorded against the target account.
+  insert into public.activity_logs (user_id, action, detail, kind)
+  values (target_user, 'admin_role_change',
+          format('role -> %s (changed by %s)', new_role::text, coalesce(auth.uid()::text, 'service')),
+          'warn');
 end;
 $$;
 
@@ -168,6 +174,12 @@ begin
   update public.profiles
      set status = new_status, updated_at = now()
    where id = target_user;
+
+  -- Audit trail: status changes are recorded against the target account.
+  insert into public.activity_logs (user_id, action, detail, kind)
+  values (target_user, 'admin_status_change',
+          format('status -> %s (changed by %s)', new_status::text, coalesce(auth.uid()::text, 'service')),
+          'warn');
 end;
 $$;
 
@@ -403,6 +415,26 @@ create table if not exists public.agent_logs (
   created_at  timestamptz not null default now()
 );
 create index if not exists agent_logs_user_idx on public.agent_logs (user_id, started_at desc);
+
+-- ----------------------------- push tokens --------------------------------
+-- Expo push tokens for optional mobile notifications (registered from the
+-- mobile app after the user enables notifications; deletable by the owner).
+
+create table if not exists public.push_tokens (
+  id           uuid primary key default gen_random_uuid(),
+  user_id      uuid not null references auth.users(id) on delete cascade,
+  token        text not null unique check (char_length(token) <= 400),
+  platform     text not null default 'unknown' check (platform in ('ios','android','web','unknown')),
+  created_at   timestamptz not null default now(),
+  last_seen_at timestamptz not null default now()
+);
+create index if not exists push_tokens_user_idx on public.push_tokens (user_id);
+
+alter table public.push_tokens enable row level security;
+drop policy if exists push_tokens_owner_all on public.push_tokens;
+create policy push_tokens_owner_all on public.push_tokens
+  for all using (user_id = auth.uid() or public.is_admin())
+  with check (user_id = auth.uid());
 
 -- ============================================================================
 -- ROW LEVEL SECURITY

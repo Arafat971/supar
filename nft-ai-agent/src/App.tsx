@@ -7,8 +7,10 @@ import { AppProvider } from './lib/store';
 import { ConfirmProvider, ToastProvider } from './components/ui';
 import { RequireAdmin, RequireAuth } from './components/guards';
 import { Shell } from './components/Shell';
+import { LangProvider } from './i18n';
 import AuthPage from './pages/Auth';
 import ResetPasswordPage from './pages/ResetPassword';
+import { PrivacyPolicy, TermsOfService } from './pages/Legal';
 import Dashboard from './pages/Dashboard';
 import Assistant from './pages/Assistant';
 import Creator from './pages/Creator';
@@ -37,43 +39,47 @@ function Page({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   return (
-    <ToastProvider>
-      <ConfirmProvider>
-        <AuthProvider>
-          <AppProvider>
-            <BrowserRouter>
-              <Routes>
-                <Route path="/landing" element={<Landing />} />
-                <Route path="/auth" element={<AuthPage />} />
-                <Route path="/reset-password" element={<ResetPasswordPage />} />
+    <LangProvider>
+      <ToastProvider>
+        <ConfirmProvider>
+          <AuthProvider>
+            <AppProvider>
+              <BrowserRouter>
+                <Routes>
+                  <Route path="/landing" element={<Landing />} />
+                  <Route path="/auth" element={<AuthPage />} />
+                  <Route path="/reset-password" element={<ResetPasswordPage />} />
+                  <Route path="/privacy" element={<PrivacyPolicy />} />
+                  <Route path="/terms" element={<TermsOfService />} />
 
-                <Route path="/" element={<Page><Dashboard /></Page>} />
-                <Route path="/assistant" element={<Page><Assistant /></Page>} />
-                <Route path="/creator" element={<Page><Creator /></Page>} />
-                <Route path="/research" element={<Page><Research /></Page>} />
-                <Route path="/market" element={<Page><MarketAnalyzer /></Page>} />
-                <Route path="/collections" element={<Page><Collections /></Page>} />
-                <Route path="/watchlist" element={<Page><Watchlist /></Page>} />
-                <Route path="/reports" element={<Page><Reports /></Page>} />
-                <Route path="/agents" element={<Page><Agents /></Page>} />
-                <Route path="/settings" element={<Page><Settings /></Page>} />
-                <Route
-                  path="/admin/*"
-                  element={
-                    <Page>
-                      <RequireAdmin>
-                        <Admin />
-                      </RequireAdmin>
-                    </Page>
-                  }
-                />
+                  <Route path="/" element={<Page><Dashboard /></Page>} />
+                  <Route path="/assistant" element={<Page><Assistant /></Page>} />
+                  <Route path="/creator" element={<Page><Creator /></Page>} />
+                  <Route path="/research" element={<Page><Research /></Page>} />
+                  <Route path="/market" element={<Page><MarketAnalyzer /></Page>} />
+                  <Route path="/collections" element={<Page><Collections /></Page>} />
+                  <Route path="/watchlist" element={<Page><Watchlist /></Page>} />
+                  <Route path="/reports" element={<Page><Reports /></Page>} />
+                  <Route path="/agents" element={<Page><Agents /></Page>} />
+                  <Route path="/settings" element={<Page><Settings /></Page>} />
+                  <Route
+                    path="/admin/*"
+                    element={
+                      <Page>
+                        <RequireAdmin>
+                          <Admin />
+                        </RequireAdmin>
+                      </Page>
+                    }
+                  />
 
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </BrowserRouter>
-          </AppProvider>
-        </AuthProvider>
-      </ConfirmProvider>
-    </ToastProvider>
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </BrowserRouter>
+            </AppProvider>
+          </AuthProvider>
+        </ConfirmProvider>
+      </ToastProvider>
+    </LangProvider>
   );
 }

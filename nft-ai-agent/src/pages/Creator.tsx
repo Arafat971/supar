@@ -19,6 +19,8 @@ import {
 import { demoArtworkSvg } from '../lib/demoData';
 import { downloadFile, downloadImageSrc, downloadJson } from '../lib/csv';
 import { invokeEdge, supabaseConfigured } from '../lib/supabase';
+import { dataUrlToFile, uploadArtwork } from '../lib/storage';
+import { ArtImg } from '../components/ArtImg';
 import {
   Badge,
   Button,
@@ -235,10 +237,22 @@ export default function Creator() {
     }
     setSaving(true);
     try {
+      // Live mode: upload the image to Supabase Storage and persist its path
+      // (the gallery resolves paths to signed URLs for display). Demo mode
+      // keeps the inline data URL as before.
+      let imageUrl = preview;
+      if (supabaseConfigured && preview.startsWith('data:')) {
+        const uploaded = await uploadArtwork(dataUrlToFile(preview, artTitle.trim() || 'artwork'));
+        if ('error' in uploaded) {
+          toast(uploaded.error, 'error');
+          return;
+        }
+        imageUrl = uploaded.path;
+      }
       const res = await saveArtwork({
         title: artTitle.trim(),
         description: artDesc.trim(),
-        imageUrl: preview,
+        imageUrl,
         prompt,
         style,
         traits,
@@ -834,7 +848,7 @@ export default function Creator() {
               {gallery.map((a) => (
                 <Card key={a.id} hover className="group overflow-hidden">
                   <button onClick={() => setPreviewArt(a)} className="relative block aspect-square w-full overflow-hidden bg-black/40">
-                    <img src={a.imageUrl} alt={a.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]" loading="lazy" />
+                    <ArtImg src={a.imageUrl} alt={a.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
                     <div className="absolute bottom-2 left-2 flex gap-1">
                       {a.aiGenerated ? <Badge tone="info">AI</Badge> : <Badge tone="demo">Local</Badge>}
@@ -877,7 +891,7 @@ export default function Creator() {
       <Modal open={Boolean(previewArt)} onClose={() => setPreviewArt(null)} title={previewArt?.title ?? 'Artwork'} width="max-w-3xl">
         {previewArt && (
           <div className="space-y-4">
-            <img src={previewArt.imageUrl} alt={previewArt.title} className="max-h-[55vh] w-full rounded-xl object-contain bg-black/50" />
+            <ArtImg src={previewArt.imageUrl} alt={previewArt.title} className="max-h-[55vh] w-full rounded-xl object-contain bg-black/50" />
             <div className="flex flex-wrap gap-1.5">
               <Badge tone="muted">{previewArt.style ?? 'No style'}</Badge>
               {previewArt.aiGenerated ? <Badge tone="info">AI-generated label</Badge> : <Badge tone="demo">Local artwork</Badge>}

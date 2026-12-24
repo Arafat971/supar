@@ -92,7 +92,27 @@ export default function ProfileScreen() {
             />
           </View>
         ))}
-        <Text style={styles.hint}>Push tokens are registered via expo-notifications after you enable them in device settings.</Text>
+        <Text style={styles.hint}>
+          Push tokens are saved to your account only after you tap the button and grant permission.
+        </Text>
+        <Pressable
+          style={styles.btn}
+          onPress={async () => {
+            try {
+              const { registerForPush } = await import('../lib/notifications');
+              const res = await registerForPush();
+              if (res.ok) {
+                Alert.alert('Push enabled', 'This device will receive report and announcement notifications.');
+              } else {
+                Alert.alert('Could not enable push', res.error);
+              }
+            } catch (e) {
+              Alert.alert('Could not enable push', e instanceof Error ? e.message : String(e));
+            }
+          }}
+        >
+          <Text style={styles.btnText}>Enable push notifications</Text>
+        </Pressable>
       </View>
 
       <View style={styles.card}>

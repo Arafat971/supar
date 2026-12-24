@@ -59,11 +59,18 @@ Other scripts: `npm run build` (typecheck + production bundle),
 4. Deploy edge functions (server-held keys):
 
    ```bash
-   supabase secrets set AI_API_KEY=...        # optional: AI_MODEL, AI_BASE_URL
-   supabase secrets set IMAGE_API_KEY=...     # optional: IMAGE_MODEL
+   supabase secrets set AI_API_KEY=...          # optional: AI_MODEL, AI_BASE_URL
+   supabase secrets set IMAGE_API_KEY=...       # optional: IMAGE_MODEL
+   supabase secrets set AGENT_CRON_SECRET=...   # required for agent-scheduler
+   supabase secrets set ALLOWED_ORIGINS=https://your-domain.example   # CORS allow-list (optional; dev default *)
    supabase functions deploy ai-chat
    supabase functions deploy generate-artwork
+   supabase functions deploy agent-scheduler --no-verify-jwt
    ```
+
+   The interface ships with an **EN/AR language toggle** (top bar and sign-in
+   screen) with full RTL layout; privacy policy and terms are at `/privacy`
+   and `/terms`.
 
 5. Open **Settings → Connection** in the app and press *Test connection* — it
    performs a real read-only probe and reports the exact result.

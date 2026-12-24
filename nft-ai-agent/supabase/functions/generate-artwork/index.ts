@@ -9,11 +9,11 @@
 // If no key is configured the function returns 503 with a clear message —
 // the client NEVER fabricates a generated image.
 
-import { CORS_HEADERS, json, preflight } from '../_shared/cors.ts';
+import { CORS_HEADERS, json, preflight, withCors } from '../_shared/cors.ts';
 
 const MAX_PROMPT = 2000;
 
-Deno.serve(async (req: Request) => {
+async function handle(req: Request): Promise<Response> {
   const pre = preflight(req);
   if (pre) return pre;
 
@@ -88,4 +88,6 @@ Deno.serve(async (req: Request) => {
     console.error('generate-artwork fetch failed', e);
     return json({ error: 'Could not reach the image provider (network error).' }, 502);
   }
-});
+}
+
+Deno.serve((req: Request) => withCors(req, handle(req)));

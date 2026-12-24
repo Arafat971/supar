@@ -1,5 +1,6 @@
 // Application shell: sidebar (desktop), drawer + bottom nav (mobile),
-// topbar with quick search, status chips and user menu.
+// topbar with quick search, status chips, language toggle and user menu.
+// Fully localised (EN/AR) with RTL-aware layout.
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
@@ -9,6 +10,7 @@ import { useAuth } from '../lib/auth';
 import { useApp } from '../lib/store';
 import { supabaseConfigured } from '../lib/supabase';
 import { CHAT_CATEGORIES } from '../lib/types';
+import { useLang } from '../i18n';
 
 export interface NavItem {
   key: string;
@@ -43,6 +45,7 @@ function usePageTitle(): string {
 
 function QuickSearch({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { data } = useApp();
+  const { t } = useLang();
   const nav = useNavigate();
   const [q, setQ] = useState('');
   useEffect(() => {
@@ -81,17 +84,21 @@ function QuickSearch({ open, onClose }: { open: boolean; onClose: () => void }) 
   }, [q, data, nav]);
 
   return (
-    <Modal open={open} onClose={onClose} title="Quick search" width="max-w-xl">
+    <Modal open={open} onClose={onClose} title={t('Quick search')} width="max-w-xl">
       <input
         autoFocus
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Search pages, projects, collections, artworks, reports…"
+        placeholder={t('Search pages, projects, collections, artworks, reports…')}
         className="w-full rounded-xl border border-white/10 bg-black/50 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:border-electric/60 focus:outline-none"
-        aria-label="Quick search"
+        aria-label={t('Quick search')}
       />
       <div className="mt-3 max-h-[50vh] space-y-1.5 overflow-y-auto">
-        {results.length === 0 && <p className="py-6 text-center text-[13px] text-white/40">No matches{q ? ` for “${q}”` : ''}.</p>}
+        {results.length === 0 && (
+          <p className="py-6 text-center text-[13px] text-white/40">
+            {q ? `${t('No matches for')} “${q}”.` : `${t('No matches')}.`}
+          </p>
+        )}
         {results.map((r, i) => (
           <button
             key={`${r.group}-${r.label}-${i}`}
@@ -101,14 +108,14 @@ function QuickSearch({ open, onClose }: { open: boolean; onClose: () => void }) 
             }}
             className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-white/[0.06]"
           >
-            <span className="w-24 shrink-0 text-[10px] font-bold uppercase tracking-wider text-white/35">{r.group}</span>
+            <span className="w-24 shrink-0 text-[10px] font-bold uppercase tracking-wider text-white/35">{t(r.group)}</span>
             <span className="flex-1 truncate text-sm font-medium text-white">{r.label}</span>
             <span className="text-[11px] text-white/40">{r.sub}</span>
           </button>
         ))}
       </div>
       <div className="mt-3 border-t border-white/10 pt-2.5 text-[11px] text-white/35">
-        Tip: press <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono">/</kbd> anywhere to open search.
+        {t('Tip: press')} <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono">/</kbd> {t('anywhere to open search.')}
       </div>
     </Modal>
   );
@@ -119,6 +126,7 @@ function QuickSearch({ open, onClose }: { open: boolean; onClose: () => void }) 
 export function Shell({ children }: { children: React.ReactNode }) {
   const { user, signOut } = useAuth();
   const { data, mode, warnings } = useApp();
+  const { t, lang, setLang } = useLang();
   const [drawer, setDrawer] = useState(false);
   const [search, setSearch] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -164,7 +172,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         if (!items.length) return null;
         return (
           <div key={g.key}>
-            <div className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-white/30">{g.label}</div>
+            <div className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-white/30">{t(g.label)}</div>
             <div className="space-y-0.5">
               {items.map((n) => (
                 <NavLink
@@ -181,8 +189,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   }
                 >
                   <Icon name={n.icon} size={17} className="shrink-0" />
-                  <span className="flex-1">{n.label}</span>
-                  {n.key === 'agents' && data.tasks.filter((t) => t.status === 'running').length > 0 && (
+                  <span className="flex-1">{t(n.label)}</span>
+                  {n.key === 'agents' && data.tasks.filter((task) => task.status === 'running').length > 0 && (
                     <span className="h-2 w-2 animate-blink rounded-full bg-electric" title="Task running" />
                   )}
                 </NavLink>
@@ -204,10 +212,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <div className="truncate font-display text-[15px] font-bold leading-tight text-white">
             {data.platform.siteName || 'NFT AI AGENT'}
           </div>
-          <div className="truncate text-[10px] font-semibold uppercase tracking-widest text-electric/80">AI Workspace</div>
+          <div className="truncate text-[10px] font-semibold uppercase tracking-widest text-electric/80">{t('AI Workspace')}</div>
         </div>
         {mobile && (
-          <button onClick={() => setDrawer(false)} aria-label="Close menu" className="ml-auto grid h-8 w-8 place-items-center rounded-lg text-white/50 hover:bg-white/10">
+          <button
+            onClick={() => setDrawer(false)}
+            aria-label={t('Close menu')}
+            className="ms-auto grid h-8 w-8 place-items-center rounded-lg text-white/50 hover:bg-white/10"
+          >
             <Icon name="close" size={17} />
           </button>
         )}
@@ -215,20 +227,29 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {navList(mobile)}
       <div className="space-y-2 border-t border-white/[0.07] px-4 py-3.5">
         <div className="flex flex-wrap gap-1.5">
-          <Badge tone={mode === 'supabase' ? 'live' : 'demo'}>{mode === 'supabase' ? 'Supabase' : 'Local demo'}</Badge>
-          <Badge tone="muted">No transactions</Badge>
+          <Badge tone={mode === 'supabase' ? 'live' : 'demo'}>{mode === 'supabase' ? 'Supabase' : t('Local demo')}</Badge>
+          <Badge tone="muted">{t('No transactions')}</Badge>
         </div>
-        <p className="text-[10.5px] leading-snug text-white/35">
-          Demo figures are labelled synthetic. No wallets, keys or trades.
-        </p>
+        <p className="text-[10.5px] leading-snug text-white/35">{t('Demo figures are labelled synthetic. No wallets, keys or trades.')}</p>
       </div>
     </>
+  );
+
+  const langToggle = (
+    <button
+      onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}
+      aria-label={t('Language')}
+      title={t('Language')}
+      className="grid h-9 min-w-9 place-items-center rounded-xl border border-white/10 bg-white/[0.04] px-2 text-[12px] font-black text-white/70 transition-colors hover:bg-white/[0.08] hover:text-white"
+    >
+      {lang === 'en' ? 'ع' : 'EN'}
+    </button>
   );
 
   return (
     <div className="min-h-screen bg-ink-950 text-white">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-white/[0.07] bg-ink-900/95 backdrop-blur lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-white/[0.07] bg-ink-900/95 backdrop-blur rtl:left-auto rtl:right-0 rtl:border-l rtl:border-r-0 lg:flex">
         {sidebarInner()}
       </aside>
 
@@ -236,40 +257,41 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {drawer && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setDrawer(false)} aria-hidden />
-          <div className="absolute inset-y-0 left-0 flex w-[82vw] max-w-xs flex-col border-r border-white/10 bg-ink-900 animate-slideIn">
+          <div className="absolute inset-y-0 left-0 flex w-[82vw] max-w-xs flex-col border-r border-white/10 bg-ink-900 animate-slideIn rtl:left-auto rtl:right-0 rtl:border-l rtl:border-r-0">
             {sidebarInner(true)}
           </div>
         </div>
       )}
 
-      <div className="lg:pl-64">
+      <div className="lg:ps-64">
         {/* Topbar */}
         <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-ink-950/85 backdrop-blur-lg">
           <div className="flex h-14 items-center gap-3 px-3 sm:px-5">
             <button
               onClick={() => setDrawer(true)}
-              aria-label="Open menu"
+              aria-label={t('Open menu')}
               className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 text-white/70 hover:bg-white/10 lg:hidden"
             >
               <Icon name="menu" size={18} />
             </button>
-            <h1 className="hidden truncate font-display text-[15px] font-bold text-white sm:block">{title}</h1>
+            <h1 className="hidden truncate font-display text-[15px] font-bold text-white sm:block">{t(title)}</h1>
             <button
               onClick={() => setSearch(true)}
-              className="ml-auto flex h-9 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-[13px] text-white/40 transition-colors hover:border-white/20 hover:text-white/70 sm:max-w-xs"
+              className="ms-auto flex h-9 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-[13px] text-white/40 transition-colors hover:border-white/20 hover:text-white/70 sm:max-w-xs"
             >
               <Icon name="search" size={15} />
-              <span className="hidden sm:inline">Search…</span>
-              <kbd className="ml-auto hidden rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] sm:inline">/</kbd>
+              <span className="hidden sm:inline">{t('Search…')}</span>
+              <kbd className="ms-auto hidden rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] sm:inline">/</kbd>
             </button>
             <div className="hidden items-center gap-2 md:flex">
-              <Badge tone="demo">◆ Demo data</Badge>
-              {!supabaseConfigured && <Badge tone="warn">Backend off</Badge>}
+              <Badge tone="demo">{t('◆ Demo data')}</Badge>
+              {!supabaseConfigured && <Badge tone="warn">{t('Backend off')}</Badge>}
             </div>
+            {langToggle}
             <div className="relative">
               <button
                 onClick={() => setMenu((v) => !v)}
-                aria-label="User menu"
+                aria-label={t('User menu')}
                 aria-expanded={menu}
                 className="flex h-9 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-2 hover:bg-white/[0.08]"
               >
@@ -279,12 +301,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <span className="hidden max-w-[110px] truncate text-[13px] font-semibold text-white/80 sm:block">
                   {user?.displayName}
                 </span>
-                {user?.role === 'admin' && <Badge tone="info">Admin</Badge>}
+                {user?.role === 'admin' && <Badge tone="info">{t('Admin')}</Badge>}
               </button>
               {menu && (
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setMenu(false)} aria-hidden />
-                  <div className="absolute right-0 top-11 z-20 w-60 overflow-hidden rounded-xl border border-white/10 bg-ink-800 shadow-2xl animate-fadeUp">
+                  <div className="absolute right-0 top-11 z-20 w-60 overflow-hidden rounded-xl border border-white/10 bg-ink-800 shadow-2xl animate-fadeUp rtl:left-0 rtl:right-auto">
                     <div className="border-b border-white/10 px-4 py-3">
                       <div className="truncate text-sm font-bold text-white">{user?.displayName}</div>
                       <div className="truncate text-[11.5px] text-white/45">{user?.email}</div>
@@ -296,7 +318,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                       }}
                       className="flex w-full items-center gap-2.5 px-4 py-2.5 text-[13px] text-white/70 hover:bg-white/[0.06] hover:text-white"
                     >
-                      <Icon name="user" size={15} /> Profile & settings
+                      <Icon name="user" size={15} /> {t('Profile & settings')}
                     </button>
                     <button
                       onClick={() => {
@@ -305,7 +327,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                       }}
                       className="flex w-full items-center gap-2.5 px-4 py-2.5 text-[13px] text-white/70 hover:bg-white/[0.06] hover:text-white"
                     >
-                      <Icon name="doc" size={15} /> My reports
+                      <Icon name="doc" size={15} /> {t('My reports')}
                     </button>
                     <button
                       onClick={async () => {
@@ -314,7 +336,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                       }}
                       className="flex w-full items-center gap-2.5 border-t border-white/10 px-4 py-2.5 text-[13px] text-red-300 hover:bg-red-500/10"
                     >
-                      <Icon name="logout" size={15} /> Sign out
+                      <Icon name="logout" size={15} /> {t('Sign out')}
                     </button>
                   </div>
                 </>
@@ -328,7 +350,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           )}
           {warnings.length > 0 && (
             <div className="border-t border-orange-400/20 bg-orange-400/10 px-4 py-2 text-[11.5px] text-orange-200">
-              ⚠ Supabase sync warning: {warnings[0]}
+              {t('⚠ Supabase sync warning:')} {warnings[0]}
               {warnings.length > 1 && ` (+${warnings.length - 1} more)`}
             </div>
           )}
@@ -370,16 +392,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
             }
           >
             <Icon name={b.icon} size={19} />
-            {b.label}
+            {t(b.label)}
           </NavLink>
         ))}
         <button
           onClick={() => setDrawer(true)}
           className="flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-bold text-white/45"
-          aria-label="More"
+          aria-label={t('More')}
         >
           <Icon name="menu" size={19} />
-          More
+          {t('More')}
         </button>
       </nav>
 
@@ -388,8 +410,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {/* FAB for quick actions on mobile */}
       <button
         onClick={() => nav('/assistant')}
-        aria-label="New AI chat"
-        className="fixed bottom-20 right-4 z-40 grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-neon-purple to-electric-deep p-3.5 text-white shadow-[0_10px_30px_-8px_rgba(139,92,246,0.7)] transition-transform hover:scale-105 lg:hidden"
+        aria-label={t('New AI chat')}
+        className="fixed bottom-20 right-4 z-40 grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-neon-purple to-electric-deep p-3.5 text-white shadow-[0_10px_30px_-8px_rgba(139,92,246,0.7)] transition-transform hover:scale-105 rtl:left-4 rtl:right-auto lg:hidden"
       >
         <Icon name="chat" size={22} />
       </button>

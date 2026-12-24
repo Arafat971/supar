@@ -2,6 +2,7 @@
 // toasts, empty states, loading skeletons, tabs.
 
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useLang } from '../i18n';
 
 /* ------------------------------- helpers ------------------------------- */
 
@@ -404,6 +405,7 @@ interface ConfirmOptions {
 const ConfirmCtx = createContext<((opts: ConfirmOptions) => Promise<boolean>) | null>(null);
 
 export function ConfirmProvider({ children }: { children: React.ReactNode }) {
+  const { t } = useLang();
   const [state, setState] = useState<{ opts: ConfirmOptions; resolve: (v: boolean) => void } | null>(null);
   const confirm = useCallback(
     (opts: ConfirmOptions) => new Promise<boolean>((resolve) => setState({ opts, resolve })),
@@ -421,10 +423,10 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
           <p className="text-sm leading-relaxed text-white/70">{state.opts.message}</p>
           <div className="mt-5 flex justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => close(false)}>
-              {state.opts.cancelLabel ?? 'Cancel'}
+              {state.opts.cancelLabel ?? t('Cancel')}
             </Button>
             <Button variant={state.opts.danger ? 'danger' : 'primary'} size="sm" onClick={() => close(true)}>
-              {state.opts.confirmLabel ?? 'Confirm'}
+              {state.opts.confirmLabel ?? t('Confirm')}
             </Button>
           </div>
         </Modal>

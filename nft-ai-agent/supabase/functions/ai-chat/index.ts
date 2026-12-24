@@ -14,7 +14,7 @@
 //   * Returns 503 { error: "AI provider not configured..." } when no key is
 //     set — the client shows that message instead of faking a reply.
 
-import { CORS_HEADERS, json, preflight } from '../_shared/cors.ts';
+import { CORS_HEADERS, json, preflight, withCors } from '../_shared/cors.ts';
 
 const CATEGORIES = new Set(['education', 'market', 'ideas', 'art', 'blockchain']);
 
@@ -39,7 +39,7 @@ interface ChatTurn {
   content: string;
 }
 
-Deno.serve(async (req: Request) => {
+async function handle(req: Request): Promise<Response> {
   const pre = preflight(req);
   if (pre) return pre;
 
@@ -180,4 +180,6 @@ Deno.serve(async (req: Request) => {
     console.error('ai-chat fetch failed', e);
     return json({ error: 'Could not reach the AI provider (network error).' }, 502);
   }
-});
+}
+
+Deno.serve((req: Request) => withCors(req, handle(req)));
