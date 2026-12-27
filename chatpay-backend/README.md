@@ -2,6 +2,8 @@
 
 This directory and the `api/` directory are for a **new CHAT -Pay Supabase/Vercel setup**. They do not modify the existing FUN PLACE Supabase project or its schema.
 
+See [DEPLOYMENT_CHECKLIST.md](./DEPLOYMENT_CHECKLIST.md) for the current readiness checkpoint, missing configuration names and safe sandbox test matrix.
+
 ## Architecture
 
 - `api/calls/create.js` verifies a Supabase user, calculates the destination rate on the server, atomically authorizes/debits the wallet, and only then calls Twilio.

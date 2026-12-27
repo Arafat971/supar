@@ -257,7 +257,85 @@ const zh = {
   'dashboard.rewardText': '通话和联系，赚取更多奖励。', 'dashboard.claimBonus': '领取每日奖励', 'dashboard.referFriend': '推荐朋友',
 };
 
+const searchTranslations = {
+  en: {
+    'search.title': 'Search CHAT -Pay',
+    'search.placeholder': 'Search pages, contacts or destinations…',
+    'search.hint': 'Search locally · select a result to open its page',
+    'search.noResultsTitle': 'No matches found',
+    'search.noResultsText': 'Try a page, contact or destination name.',
+    'search.page': 'Page', 'search.contact': 'Contact', 'search.destination': 'Destination',
+    'search.pageSubtitle': 'CHAT -Pay page',
+  },
+  ar: {
+    'search.title': 'ابحث في CHAT -Pay',
+    'search.placeholder': 'ابحث في الصفحات أو جهات الاتصال أو الوجهات…',
+    'search.hint': 'بحث محلي · اختر نتيجة لفتح صفحتها',
+    'search.noResultsTitle': 'لا توجد نتائج مطابقة',
+    'search.noResultsText': 'جرّب اسم صفحة أو جهة اتصال أو وجهة.',
+    'search.page': 'صفحة', 'search.contact': 'جهة اتصال', 'search.destination': 'وجهة',
+    'search.pageSubtitle': 'صفحة CHAT -Pay',
+  },
+  bn: {
+    'search.title': 'CHAT -Pay খুঁজুন',
+    'search.placeholder': 'পেজ, কন্টাক্ট বা গন্তব্য খুঁজুন…',
+    'search.hint': 'স্থানীয়ভাবে খুঁজুন · ফলাফল খুলে দেখতে বেছে নিন',
+    'search.noResultsTitle': 'কোনো মিল পাওয়া যায়নি',
+    'search.noResultsText': 'একটি পেজ, কন্টাক্ট বা গন্তব্যের নাম চেষ্টা করুন।',
+    'search.page': 'পেজ', 'search.contact': 'কন্টাক্ট', 'search.destination': 'গন্তব্য',
+    'search.pageSubtitle': 'CHAT -Pay পেজ',
+  },
+  ur: {
+    'search.title': 'CHAT -Pay میں تلاش کریں',
+    'search.placeholder': 'صفحات، رابطوں یا منزلوں میں تلاش کریں…',
+    'search.hint': 'مقامی تلاش · صفحہ کھولنے کے لیے نتیجہ منتخب کریں',
+    'search.noResultsTitle': 'کوئی مماثل نتیجہ نہیں',
+    'search.noResultsText': 'صفحہ، رابطہ یا منزل کا نام آزمائیں۔',
+    'search.page': 'صفحہ', 'search.contact': 'رابطہ', 'search.destination': 'منزل',
+    'search.pageSubtitle': 'CHAT -Pay صفحہ',
+  },
+  hi: {
+    'search.title': 'CHAT -Pay खोजें',
+    'search.placeholder': 'पेज, संपर्क या गंतव्य खोजें…',
+    'search.hint': 'स्थानीय खोज · पेज खोलने के लिए परिणाम चुनें',
+    'search.noResultsTitle': 'कोई मेल नहीं मिला',
+    'search.noResultsText': 'पेज, संपर्क या गंतव्य का नाम आज़माएँ।',
+    'search.page': 'पेज', 'search.contact': 'संपर्क', 'search.destination': 'गंतव्य',
+    'search.pageSubtitle': 'CHAT -Pay पेज',
+  },
+  fr: {
+    'search.title': 'Rechercher sur CHAT -Pay',
+    'search.placeholder': 'Rechercher une page, un contact ou une destination…',
+    'search.hint': 'Recherche locale · sélectionnez un résultat pour ouvrir sa page',
+    'search.noResultsTitle': 'Aucun résultat',
+    'search.noResultsText': 'Essayez un nom de page, de contact ou de destination.',
+    'search.page': 'Page', 'search.contact': 'Contact', 'search.destination': 'Destination',
+    'search.pageSubtitle': 'Page CHAT -Pay',
+  },
+  es: {
+    'search.title': 'Buscar en CHAT -Pay',
+    'search.placeholder': 'Buscar páginas, contactos o destinos…',
+    'search.hint': 'Búsqueda local · selecciona un resultado para abrir su página',
+    'search.noResultsTitle': 'No se encontraron coincidencias',
+    'search.noResultsText': 'Prueba con el nombre de una página, contacto o destino.',
+    'search.page': 'Página', 'search.contact': 'Contacto', 'search.destination': 'Destino',
+    'search.pageSubtitle': 'Página de CHAT -Pay',
+  },
+  zh: {
+    'search.title': '搜索 CHAT -Pay',
+    'search.placeholder': '搜索页面、联系人或目的地…',
+    'search.hint': '本地搜索 · 选择结果以打开相应页面',
+    'search.noResultsTitle': '未找到匹配结果',
+    'search.noResultsText': '请尝试页面、联系人或目的地名称。',
+    'search.page': '页面', 'search.contact': '联系人', 'search.destination': '目的地',
+    'search.pageSubtitle': 'CHAT -Pay 页面',
+  },
+};
+
 const dictionaries = { en, ar, bn, ur, hi, fr, es, zh };
+Object.entries(searchTranslations).forEach(([language, entries]) => {
+  dictionaries[language] = { ...entries, ...dictionaries[language] };
+});
 
 export function translate(language, key, variables = {}) {
   let value = dictionaries[language]?.[key] ?? en[key] ?? key;

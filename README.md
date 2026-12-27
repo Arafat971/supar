@@ -55,6 +55,7 @@ The responsive shell includes:
 - Mobile drawer with every route.
 - Mobile bottom navigation with Dashboard, Dialer, Wallet, History and More.
 - Light and dark brand themes, persisted in local storage.
+- Local global search with page, contact and destination results; `Ctrl/Cmd + K` opens it and modal focus is keyboard-managed.
 - Arabic and Urdu RTL layouts, plus English, Bengali, Hindi, French, Spanish and Chinese.
 
 ## Project structure
@@ -69,6 +70,8 @@ The responsive shell includes:
 │   ├── app.js                     # Router, shell, state, events and demo interactions
 │   ├── components.js              # Icons, brand, cards, avatars and state components
 │   ├── data.js                    # Realistic demo data and route definitions
+│   ├── metadata.js                # Route-specific browser titles and descriptions
+│   ├── search.js                  # Local page, contact and destination search index
 │   ├── i18n.js                    # Expandable eight-language dictionary and RTL helpers
 │   ├── pages.js                   # Landing, authentication and dashboard pages
 │   ├── pages-extra.js             # Dialer, contacts, calls, rates, wallet and money pages
@@ -87,7 +90,8 @@ The responsive shell includes:
 
 ## Reusable architecture
 
-- **Router and shell:** `js/app.js` owns hash routing, responsive navigation, theme/language preferences, modals, toasts and demo state.
+- **Router and shell:** `js/app.js` owns hash routing, responsive navigation, theme/language preferences, accessible modals, global search, toasts and demo state.
+- **Search and metadata:** `js/search.js` keeps search local to the current demo state; query links such as `#/contacts?q=Rafi` initialise the existing page filters. `js/metadata.js` gives each route a specific browser title and description.
 - **Components:** `js/components.js` provides the icon set, brand lockups, avatars, cards, badges and loading/empty/error states.
 - **Page modules:** Public/dashboard, money/calling and account/reward pages are separated by responsibility.
 - **Data adapter:** `js/data.js` is the single place to replace realistic demo records with future API responses.

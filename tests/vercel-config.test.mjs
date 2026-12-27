@@ -63,6 +63,8 @@ test('frontend entry point and its required static assets are allowlisted', () =
     'styles-pages.css',
     'chat-pay-manifest.json',
     'js/app.js',
+    'js/metadata.js',
+    'js/search.js',
     'js/runtime-config.js',
     'js/live-api.js',
     'images/chat-pay/chat-pay-app-icon.svg',

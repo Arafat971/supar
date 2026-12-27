@@ -428,6 +428,21 @@ html[data-theme="dark"] .mini-rate > b { color: var(--bright); }
 .modal-search input { width: 100%; min-height: 45px; border: 0; outline: 0; background: transparent; color: var(--text); }
 .search-shortcuts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 17px; }
 .search-shortcuts a { display: flex; align-items: center; gap: 8px; padding: 12px; border-radius: 10px; background: var(--surface-soft); color: var(--text); font-size: 12px; font-weight: 700; }
+.global-search-results { display: grid; gap: 7px; max-height: 340px; margin-top: 15px; overflow-y: auto; overscroll-behavior: contain; }
+.search-result { display: flex; align-items: center; gap: 11px; padding: 11px 12px; border: 1px solid transparent; border-radius: 11px; background: var(--surface-soft); color: var(--text); transition: background .15s, border-color .15s; }
+.search-result:hover, .search-result:focus-visible { border-color: var(--line-strong); background: var(--bright-soft); }
+.search-result:focus-visible { outline: 2px solid var(--bright-strong); outline-offset: 2px; }
+.search-result__icon { display: grid; place-items: center; width: 35px; height: 35px; flex: 0 0 auto; border-radius: 10px; background: var(--surface); color: var(--bright-strong); }
+.search-result__copy { min-width: 0; flex: 1; }
+.search-result__copy small, .search-result__copy strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search-result__copy small { color: var(--muted); font-size: 9px; }
+.search-result__copy strong { margin: 2px 0; font-size: 12px; }
+.search-result > .icon { color: var(--subtle); }
+.search-empty { padding: 25px 15px; color: var(--muted); text-align: center; }
+.search-empty > .icon { margin: 0 auto 10px; color: var(--subtle); }
+.search-empty strong { display: block; color: var(--text); font-size: 13px; }
+.search-empty p { margin: 5px 0 0; font-size: 11px; }
+.search-hint { margin: 13px 0 0; color: var(--subtle); font-size: 10px; text-align: center; }
 .notification-list { display: grid; gap: 17px; }
 .notification-item { display: flex; align-items: flex-start; gap: 12px; }
 .notification-item__icon { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 auto; border-radius: 11px; background: var(--bright-soft); color: var(--bright-strong); }

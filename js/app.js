@@ -6,6 +6,8 @@ import {
   avatar, brandMark, emptyState, errorState, escapeHtml, icon, loadingState,
 } from './components.js';
 import { renderPage } from './pages.js';
+import { pageMetadata } from './metadata.js';
+import { buildGlobalSearchResults } from './search.js';
 import {
   clearSession, getSession, isLiveEnabled, isLiveRequested, liveAccountData, liveCall, liveCheckout, liveSignIn, liveSignUp,
 } from './live-api.js';
@@ -115,6 +117,10 @@ function handleLiveReturn() {
   }
 }
 
+function currentQuery() {
+  return new URLSearchParams(window.location.hash.split('?')[1] || '');
+}
+
 function currentRoute() {
   const requested = window.location.hash.replace(/^#\/?/, '').split('?')[0] || 'home';
   return ROUTES.some((route) => route.id === requested) ? requested : 'home';
@@ -125,15 +131,18 @@ function t(key, variables) {
 }
 
 function ctx() {
-  return { state, t, routes: ROUTES, live: liveEnabled, liveRequested };
+  return { state, t, routes: ROUTES, query: currentQuery(), live: liveEnabled, liveRequested };
 }
 
-function applyPreferences() {
+function applyPreferences(route = currentRoute()) {
   const language = languageInfo(state.lang);
+  const metadata = pageMetadata(route, state.lang);
   document.documentElement.lang = state.lang;
   document.documentElement.dir = isRTL(state.lang) ? 'rtl' : 'ltr';
   document.documentElement.dataset.theme = state.theme;
   document.body.classList.toggle('rtl', isRTL(state.lang));
+  document.title = metadata.title;
+  document.querySelector('meta[name="description"]')?.setAttribute('content', metadata.description);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', state.theme === 'dark' ? '#071B17' : '#073F35');
 }
 
@@ -154,7 +163,7 @@ function sidebar(activeRoute) {
 
 function topbar(route) {
   const routeInfo = ROUTES.find((item) => item.id === route) || ROUTES[0];
-  return `<header class="topbar"><div class="topbar__left"><button class="icon-button mobile-menu-button" data-action="mobile-menu" aria-label="Open navigation">${icon('menu', 22)}</button><div class="topbar__title"><span>CHAT -Pay <i>/</i> ${escapeHtml(t('app.demoMode'))}</span><strong>${escapeHtml(t(routeInfo.labelKey))}</strong></div></div><div class="topbar__actions"><button class="topbar-search" data-action="global-search">${icon('search', 17)}<span>${escapeHtml(t('common.search'))}</span><kbd>⌘ K</kbd></button><label class="language-select" title="Interface language">${icon('globe', 17)}<select data-language aria-label="Interface language">${LANGUAGES.map((language) => `<option value="${language.code}" ${language.code === state.lang ? 'selected' : ''}>${language.native}</option>`).join('')}</select>${icon('chevronDown', 13)}</label><button class="icon-button theme-toggle" data-action="toggle-theme" aria-label="Toggle dark mode">${icon(state.theme === 'dark' ? 'sun' : 'moon', 19)}</button><button class="icon-button notification-button" data-action="notifications" aria-label="Notifications">${icon('bell', 19)}<span></span></button><a class="topbar-avatar" href="#/profile" aria-label="Open profile">${avatar(state.user.name)}</a></div></header>`;
+  return `<header class="topbar"><div class="topbar__left"><button class="icon-button mobile-menu-button" data-action="mobile-menu" aria-label="Open navigation">${icon('menu', 22)}</button><div class="topbar__title"><span>CHAT -Pay <i>/</i> ${escapeHtml(t('app.demoMode'))}</span><strong>${escapeHtml(t(routeInfo.labelKey))}</strong></div></div><div class="topbar__actions"><button class="topbar-search" data-action="global-search" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">${icon('search', 17)}<span>${escapeHtml(t('common.search'))}</span><kbd>⌘ K</kbd></button><label class="language-select" title="Interface language">${icon('globe', 17)}<select data-language aria-label="Interface language">${LANGUAGES.map((language) => `<option value="${language.code}" ${language.code === state.lang ? 'selected' : ''}>${language.native}</option>`).join('')}</select>${icon('chevronDown', 13)}</label><button class="icon-button theme-toggle" data-action="toggle-theme" aria-label="Toggle dark mode">${icon(state.theme === 'dark' ? 'sun' : 'moon', 19)}</button><button class="icon-button notification-button" data-action="notifications" aria-label="Notifications">${icon('bell', 19)}<span></span></button><a class="topbar-avatar" href="#/profile" aria-label="Open profile">${avatar(state.user.name)}</a></div></header>`;
 }
 
 function bottomNavigation(activeRoute) {
@@ -175,9 +184,39 @@ function appShell(content, route) {
   return `<div class="app-shell">${sidebar(route)}<div class="main-shell">${topbar(route)}<main class="main-content" id="main-content">${content}</main></div>${bottomNavigation(route)}${mobileDrawer(route)}</div>`;
 }
 
+function searchRoutes() {
+  return ROUTES.map((route) => ({ ...route, label: t(route.labelKey) }));
+}
+
+function globalSearchResultsMarkup(results) {
+  if (!results.length) {
+    return `<div class="search-empty">${icon('search', 24)}<strong>${escapeHtml(t('search.noResultsTitle'))}</strong><p>${escapeHtml(t('search.noResultsText'))}</p></div>`;
+  }
+  const kindLabels = { Page: t('search.page'), Contact: t('search.contact'), Destination: t('search.destination') };
+  return results.map((result) => {
+    const subtitle = result.kind === 'Page' ? t('search.pageSubtitle') : result.subtitle;
+    return `<a class="search-result" href="${escapeHtml(result.href)}" data-action="close-modal"><span class="search-result__icon">${icon(result.icon, 18)}</span><span class="search-result__copy"><small>${escapeHtml(kindLabels[result.kind] || result.kind)}</small><strong>${escapeHtml(result.title)}</strong><small>${escapeHtml(subtitle)}</small></span>${icon('arrowRight', 14)}</a>`;
+  }).join('');
+}
+
+function updateGlobalSearchResults(query) {
+  const container = document.querySelector('[data-global-search-results]');
+  if (!container) return;
+  const results = buildGlobalSearchResults(query, {
+    routes: searchRoutes(), contacts: state.contacts, destinations: DESTINATIONS,
+  });
+  container.innerHTML = globalSearchResultsMarkup(results);
+}
+
+function applyInitialSearches() {
+  document.querySelectorAll('[data-live-search]').forEach((input) => {
+    if (input.value.trim()) input.dispatchEvent(new window.Event('input', { bubbles: true }));
+  });
+}
+
 function render() {
-  applyPreferences();
   const route = currentRoute();
+  applyPreferences(route);
   const sequence = ++renderSequence;
   const isPublic = ['home', 'login', 'register'].includes(route);
   try {
@@ -190,6 +229,7 @@ function render() {
       app.innerHTML = appShell(content, route);
     }
     if (sequence === renderSequence) {
+      applyInitialSearches();
       document.querySelectorAll('[data-language]').forEach((select) => { select.value = state.lang; });
     }
   } catch (error) {
@@ -221,14 +261,29 @@ function showToast(message, type = 'success') {
   window.setTimeout(() => toast.remove(), 4200);
 }
 
+let modalReturnFocus = null;
+
 function openModal(title, body, { wide = false } = {}) {
-  modalRoot.innerHTML = `<div class="modal-backdrop" data-action="close-modal"><section class="modal ${wide ? 'modal--wide' : ''}" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}" data-modal-panel><div class="modal__header"><h2>${escapeHtml(title)}</h2><button class="icon-button" data-action="close-modal" aria-label="Close">${icon('x', 20)}</button></div><div class="modal__body">${body}</div></section></div>`;
+  const alreadyOpen = Boolean(modalRoot.querySelector('[data-modal-panel]'));
+  if (!alreadyOpen) modalReturnFocus = document.activeElement;
+  modalRoot.innerHTML = `<div class="modal-backdrop" data-action="close-modal"><section class="modal ${wide ? 'modal--wide' : ''}" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}" tabindex="-1" data-modal-panel><div class="modal__header"><h2>${escapeHtml(title)}</h2><button class="icon-button" data-action="close-modal" aria-label="Close">${icon('x', 20)}</button></div><div class="modal__body">${body}</div></section></div>`;
   document.body.classList.add('modal-open');
+  const panel = modalRoot.querySelector('[data-modal-panel]');
+  window.requestAnimationFrame(() => {
+    const target = panel?.querySelector('[data-autofocus]')
+      || panel?.querySelector('input:not([type="hidden"]), select, textarea, button, a[href]')
+      || panel;
+    target?.focus({ preventScroll: true });
+  });
 }
 
 function closeModal() {
+  if (!modalRoot.querySelector('[data-modal-panel]')) return;
   modalRoot.innerHTML = '';
   document.body.classList.remove('modal-open');
+  const returnTarget = modalReturnFocus;
+  modalReturnFocus = null;
+  if (returnTarget?.isConnected) returnTarget.focus({ preventScroll: true });
 }
 
 function openDemoCall(name = 'destination', code = 'BD') {
@@ -322,10 +377,14 @@ async function handleAction(action, element, event) {
     case 'notifications':
       openModal('Notifications', `<div class="notification-list"><div class="notification-item"><span class="notification-item__icon">${icon('gift', 19)}</span><div><strong>Your daily bonus is ready</strong><p>Claim your reward and keep your streak going.</p><a href="#/daily-bonus" data-action="close-modal">Open Daily Bonus</a></div></div><div class="notification-item"><span class="notification-item__icon">${icon('phone', 19)}</span><div><strong>New low rates this week</strong><p>Explore popular destinations from just $0.02/min.</p><a href="#/rates" data-action="close-modal">View rates</a></div></div></div>`);
       break;
-    case 'global-search':
-      openModal('Search CHAT -Pay', `<label class="modal-search">${icon('search', 18)}<input type="search" placeholder="Search pages, contacts or destinations…" data-global-search-input></label><div class="search-shortcuts"><a href="#/contacts" data-action="close-modal">${icon('users', 17)} Contacts</a><a href="#/rates" data-action="close-modal">${icon('globe', 17)} Call rates</a><a href="#/transactions" data-action="close-modal">${icon('receipt', 17)} Transactions</a><a href="#/help" data-action="close-modal">${icon('help', 17)} Help Center</a></div>`);
+    case 'global-search': {
+      const results = buildGlobalSearchResults('', {
+        routes: searchRoutes(), contacts: state.contacts, destinations: DESTINATIONS,
+      });
+      openModal(t('search.title'), `<label class="modal-search">${icon('search', 18)}<input type="search" placeholder="${escapeHtml(t('search.placeholder'))}" aria-label="${escapeHtml(t('search.placeholder'))}" autocomplete="off" data-autofocus data-global-search-input aria-controls="global-search-results"></label><div class="global-search-results" id="global-search-results" data-global-search-results aria-live="polite">${globalSearchResultsMarkup(results)}</div><p class="search-hint">${escapeHtml(t('search.hint'))}</p>`, { wide: true });
       window.setTimeout(() => document.querySelector('[data-global-search-input]')?.focus(), 0);
       break;
+    }
     case 'retry':
       state.demoError = false;
       saveState(); queueRender(false);
@@ -398,9 +457,15 @@ async function handleAction(action, element, event) {
     case 'scroll-section':
       document.getElementById(element.dataset.target || '')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
       break;
-    case 'faq':
-      element.closest('.faq-item')?.classList.toggle('is-open');
+    case 'faq': {
+      const item = element.closest('.faq-item');
+      if (!item) break;
+      const isOpen = item.classList.toggle('is-open');
+      element.setAttribute('aria-expanded', String(isOpen));
+      const answer = item.querySelector('.faq-item__answer');
+      if (answer) answer.hidden = !isOpen;
       break;
+    }
     case 'logout':
       if (liveRequested) clearSession();
       window.location.hash = '#/login';
@@ -417,7 +482,10 @@ async function handleAction(action, element, event) {
     }
     case 'filter-calls': {
       const filter = element.dataset.filter || 'all';
-      element.parentElement.querySelectorAll('button').forEach((button) => button.classList.toggle('is-active', button === element));
+      element.parentElement.querySelectorAll('button').forEach((button) => {
+        button.classList.toggle('is-active', button === element);
+        button.setAttribute('aria-pressed', String(button === element));
+      });
       let visible = 0;
       document.querySelectorAll('[data-call-type]').forEach((row) => {
         const [direction, status] = row.dataset.callType.split(' ');
@@ -431,7 +499,10 @@ async function handleAction(action, element, event) {
     }
     case 'filter-transactions': {
       const filter = element.dataset.filter || 'all';
-      element.parentElement.querySelectorAll('button').forEach((button) => button.classList.toggle('is-active', button === element));
+      element.parentElement.querySelectorAll('button').forEach((button) => {
+        button.classList.toggle('is-active', button === element);
+        button.setAttribute('aria-pressed', String(button === element));
+      });
       let visible = 0;
       document.querySelectorAll('[data-transaction-type]').forEach((row) => {
         const matches = filter === 'all' || row.dataset.transactionType === filter;
@@ -500,6 +571,7 @@ document.addEventListener('change', (event) => {
 
 document.addEventListener('input', (event) => {
   const input = event.target;
+  if (input.matches('[data-global-search-input]')) updateGlobalSearchResults(input.value);
   if (input.matches('[data-live-search]')) {
     const scope = input.closest('[data-search-scope]') || document;
     const query = input.value.trim().toLowerCase();
@@ -684,10 +756,48 @@ window.addEventListener('hashchange', () => {
 });
 
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') { closeModal(); document.body.classList.remove('drawer-open'); }
+  const panel = modalRoot.querySelector('[data-modal-panel]');
+  if (event.key === 'Escape') {
+    if (panel) {
+      event.preventDefault();
+      closeModal();
+    } else if (document.body.classList.contains('drawer-open')) {
+      document.body.classList.remove('drawer-open');
+    }
+    return;
+  }
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
     event.preventDefault();
     document.querySelector('[data-action="global-search"]')?.click();
+    return;
+  }
+  if (event.target.matches('[data-global-search-input]')) {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      document.querySelector('[data-global-search-results] .search-result')?.focus();
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      document.querySelector('[data-global-search-results] .search-result')?.click();
+    }
+    return;
+  }
+  if (event.key === 'Tab' && panel) {
+    const focusable = [...panel.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+      .filter((element) => !element.hidden && element.getAttribute('aria-hidden') !== 'true');
+    if (!focusable.length) {
+      event.preventDefault();
+      panel.focus();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 });
 
