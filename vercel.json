@@ -1,5 +1,25 @@
 {
-  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }],
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "builds": [
+    { "src": "api/health.js", "use": "@vercel/node" },
+    { "src": "api/calls/create.js", "use": "@vercel/node" },
+    { "src": "api/calls/twiml.js", "use": "@vercel/node" },
+    { "src": "api/payments/create-checkout.js", "use": "@vercel/node" },
+    { "src": "api/payments/webhook.js", "use": "@vercel/node" },
+    { "src": "index.html", "use": "@vercel/static" },
+    { "src": "styles.css", "use": "@vercel/static" },
+    { "src": "styles-pages.css", "use": "@vercel/static" },
+    { "src": "chat-pay-manifest.json", "use": "@vercel/static" },
+    { "src": "manifest.json", "use": "@vercel/static" },
+    { "src": "robots.txt", "use": "@vercel/static" },
+    { "src": "sitemap.xml", "use": "@vercel/static" },
+    { "src": "js/*.js", "use": "@vercel/static" },
+    { "src": "images/chat-pay/*.png", "use": "@vercel/static" },
+    { "src": "images/chat-pay/*.svg", "use": "@vercel/static" }
+  ],
+  "rewrites": [
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
