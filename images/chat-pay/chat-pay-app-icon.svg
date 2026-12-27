@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">CHAT -Pay</title><desc id="desc">Original CHAT -Pay brand artwork: overlapping message bubbles, telephone handset and call signal.</desc>
+<g transform=""><defs>
+      <linearGradient id="chat-pay-app-icon-tile" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#0E7655"/><stop offset="0.52" stop-color="#0A5B45"/><stop offset="1" stop-color="#052F28"/>
+      </linearGradient>
+      <linearGradient id="chat-pay-app-icon-back" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#67E8AC"/><stop offset="0.55" stop-color="#38D98A"/><stop offset="1" stop-color="#1DB678"/>
+      </linearGradient>
+      <linearGradient id="chat-pay-app-icon-front" x1="0" y1="0" x2="0.8" y2="1">
+        <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F1FFF8"/>
+      </linearGradient>
+      <linearGradient id="chat-pay-app-icon-handset" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#0B604A"/><stop offset="1" stop-color="#052F28"/>
+      </linearGradient>
+      <linearGradient id="chat-pay-app-icon-gloss" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.28"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="chat-pay-app-icon-gold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#FFE59A"/><stop offset="1" stop-color="#F4BC3F"/>
+      </linearGradient>
+    </defs><rect x="20" y="28" width="480" height="480" rx="112" fill="#001F1A" opacity="0.28"/><rect x="12" y="12" width="488" height="488" rx="112" fill="url(#chat-pay-app-icon-tile)"/><rect x="20" y="20" width="472" height="472" rx="104" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="3"/><path d="M70 34H442C462 34 478 50 478 70V112C350 72 190 72 34 142V70C34 50 50 34 70 34Z" fill="url(#chat-pay-app-icon-gloss)"/><path d="M282 78H374C410 78 438 106 438 142V236C438 272 410 300 374 300H360L394 342L326 300H282C246 300 218 272 218 236V142C218 106 246 78 282 78Z" transform="translate(0 9)" fill="#002E25" opacity="0.24"/><path d="M282 78H374C410 78 438 106 438 142V236C438 272 410 300 374 300H360L394 342L326 300H282C246 300 218 272 218 236V142C218 106 246 78 282 78Z" fill="url(#chat-pay-app-icon-back)" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="3"/><path d="M254 112H370C394 112 410 128 410 150" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="7" stroke-linecap="round"/><circle cx="286" cy="177" r="10" fill="#073F35" opacity="0.88"/><circle cx="336" cy="177" r="10" fill="#073F35" opacity="0.88"/><circle cx="386" cy="177" r="10" fill="#073F35" opacity="0.88"/><path d="M154 164H282C316 164 344 192 344 226V304C344 338 316 366 282 366H206L164 410L172 366H154C120 366 92 338 92 304V226C92 192 120 164 154 164Z" transform="translate(0 10)" fill="#002E25" opacity="0.28"/><path d="M154 164H282C316 164 344 192 344 226V304C344 338 316 366 282 366H206L164 410L172 366H154C120 366 92 338 92 304V226C92 192 120 164 154 164Z" fill="url(#chat-pay-app-icon-front)" stroke="#073F35" stroke-width="7" stroke-linejoin="round"/><path d="M126 192H268C292 192 310 208 318 230" fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="6" stroke-linecap="round"/><g transform="translate(128 184) scale(7.2)"><path d="M6.62 10.79 c1.44 2.83 3.76 5.14 6.59 6.59 l2.2 -2.2 c.27 -.27 .67 -.36 1.02 -.24 c1.12 .37 2.33 .57 3.57 .57 c.55 0 1 .45 1 1 V20 c0 .55 -.45 1 -1 1 c-9.39 0 -17 -7.61 -17 -17 c0 -.55 .45 -1 1 -1 h3.5 c.55 0 1 .45 1 1 c0 1.25 .2 2.45 .57 3.57 c.11 .35 .03 .74 -.25 1.02 l-2.2 2.2 z" fill="url(#chat-pay-app-icon-handset)"/></g><circle cx="270" cy="214" r="7" fill="url(#chat-pay-app-icon-gold)"/><path d="M282 202A20 20 0 0 1 302 222" fill="none" stroke="url(#chat-pay-app-icon-gold)" stroke-width="8" stroke-linecap="round"/><path d="M292 190A36 36 0 0 1 328 226" fill="none" stroke="url(#chat-pay-app-icon-gold)" stroke-width="8" stroke-linecap="round"/></g>
+</svg>

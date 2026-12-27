@@ -1,87 +1,127 @@
-# FUN PLACE — application starter and deployable Supabase backend
+# CHAT -Pay — international calling platform UI
 
-A responsive English/Arabic customer storefront and admin workbench. The front end is `index.html`; the Supabase Postgres model, RLS policies, seed catalogue and secure transactional RPCs are in `supabase/schema.sql`. Edge Functions are in `supabase/functions/`.
+A complete, premium, responsive frontend prototype for **CHAT -Pay**, an international calling, messaging and digital wallet platform. The UI reuses the original vector brand assets in `images/chat-pay/` and does not use an existing company's logo or trademark.
 
-## Current cloud setup (20 Dec 2026)
+> **Prototype boundary:** The default experience is a functional frontend prototype. Calls, messages, wallet top-ups, packages, advertisements and rewards are simulations. Optional `api/` and `chatpay-backend/` files provide a production-oriented Twilio + Stripe integration, but live mode stays disabled until a separate CHAT -Pay Supabase/Vercel project and secure provider configuration are complete. No credentials are stored in browser code.
 
-- Supabase project `sedokatijghilxbimtyc` is active (eu-west-1). Migration `20261220035908` (`fun_place_core_platform`) is present; read-only checks returned 8 products, 6 menu items, 186 future sessions and 1 active coupon.
-- The four Edge Functions (`create-order`, `create-booking`, `party-enquiry`, `verify-booking`) are ACTIVE in Supabase.
-- `index.html` is configured with the project's public publishable key. No service-role secret is in the browser.
-- Vercel project domain `https://funplaceksa21.vercel.app` is attached and verified, but the project still has no deployment, so the URL does not serve the application yet.
-- Supabase Auth Site URL/redirect allow-list and Edge Function `APP_ORIGIN` are now configured for that assigned domain. SMTP is not configured. The requested admin email is in a private, non-client-readable first-admin allow-list; no Auth user exists yet. After deployment, that email must complete signup/verification for the trusted trigger to assign admin.
-- Online payments remain disabled; only cash/venue collection is represented.
+## Run the prototype
 
-## Run the preview
-
-Open `index.html`, or run:
+From the repository root:
 
 ```bash
 python3 -m http.server 4173 --bind 0.0.0.0
 ```
 
-Without a Supabase project configured, the preview stores its catalogue, customizations, cart, bookings, orders and wishlist in this browser's local storage. That is useful for trying the UI, but **is not server persistence, authentication or admin security**.
+Open the running preview on port **4173**. The app is a static ES-module application; there is no build step and no package installation required to run the demo.
 
-## Customer workflows included
+For the optional live backend, see [`chatpay-backend/README.md`](chatpay-backend/README.md). It documents the separate Supabase schema, Vercel API routes, Twilio TwiML callback, Stripe Checkout/webhook and secure environment variables. Copy `.env.example` for local backend development; never commit real values.
 
-- Arabic / English switch and RTL / LTR layout.
-- Shop product search, category filters, sorting, cart quantities, wishlist, coupon display and order history.
-- Cash-on-delivery order placement. When Supabase is connected, order prices and stock are recalculated/locked transactionally on the server; cart data is not trusted. No card payment is faked.
-- F&B menu, food ordering, coupon redemption, playground session selection and capacity-checked booking requests.
-- Birthday-party enquiry flow; party requests remain unpaid until staff confirms arrangements.
-- Customer email/password sign-up/sign-in with Supabase Auth, session refresh, and authenticated order/booking history.
-- A one-time QR booking pass is returned for a confirmed session booking; authorized staff can verify its signed random token through the verification function.
+The previous FUN PLACE site is preserved as `fun-place-legacy.html`, and its original documentation is preserved as `FUN_PLACE_README.md`.
 
-## Admin workflows included
+## Pages
 
-- Sales/order/booking summaries, order and booking status controls, customers derived from orders, basic reports and CSV export.
-- Product and F&B menu CRUD, coupon creation/deactivation, session scheduling, session capacity/pricing, booking pause control, theme colors/font, homepage section order/visibility, bilingual text settings, and custom pages with draft/publish state.
-- When connected, manager changes for theme, homepage, translations, products, menu, coupons, sessions and page publishing are persisted in Supabase. Staff access is role-checked; staff status changes go through narrow RPCs, while manager-only writes use RLS.
+Hash routing keeps every page shareable and works on static hosts.
 
-## Connect Supabase
+| Route | Page |
+|---|---|
+| `#/home` | Home / landing page |
+| `#/login` | Login |
+| `#/register` | Register |
+| `#/dashboard` | User dashboard |
+| `#/dialer` | International dialer |
+| `#/contacts` | Contacts |
+| `#/history` | Call history |
+| `#/rates` | International call rates |
+| `#/wallet` | Wallet balance |
+| `#/add-money` | Add money simulation |
+| `#/packages` | Packages |
+| `#/transactions` | Transactions and CSV export |
+| `#/refer` | Refer & Earn |
+| `#/daily-bonus` | Daily Bonus |
+| `#/earn-ads` | Earn with Ads simulation |
+| `#/agent` | Agent Application |
+| `#/help` | Help Center |
+| `#/profile` | Profile |
+| `#/settings` | Settings |
 
-1. Create a Supabase project. In **Admin → Settings**, enter the project URL and its **publishable/anon key** (never the service-role key) and choose **Test & load catalogue**. This public key is intended for browser use; security is enforced by RLS. The value is stored locally in this browser.
-2. Apply `supabase/schema.sql` once in the Supabase SQL editor. It creates Auth profile handling, catalogue/menu, customers, orders, bookings, party enquiries, sessions, coupons, audit structures, RLS, seed products/menu and a rolling 31-day session schedule.
-3. Promote a trusted account to the first `admin` **using the SQL editor or other trusted operator flow** after sign-up. Example, replace the email with yours:
+## Dashboard and navigation
 
-   ```sql
-   update public.profiles p set role='admin'
-   from auth.users u where u.id=p.id and u.email='owner@example.com';
-   ```
+The dashboard includes a wallet balance, quick dial and recharge actions, recent calls, popular destinations, call rates, reward points, daily bonus/referral shortcuts and a support shortcut.
 
-   Never expose an admin-role mutation to the public client. Create subsequent staff through an authenticated invitation flow outside this preview.
-4. Install/link Supabase CLI and deploy the Edge Functions. From the project directory:
+The responsive shell includes:
 
-   ```bash
-   supabase link --project-ref YOUR_PROJECT_REF
-   supabase secrets set APP_ORIGIN=https://your-real-domain.sa
-   supabase functions deploy create-order
-   supabase functions deploy create-booking
-   supabase functions deploy party-enquiry
-   supabase functions deploy verify-booking
-   ```
+- Desktop sidebar with grouped navigation.
+- Sticky top bar with search, language selector, dark-mode toggle, notifications and profile.
+- Mobile drawer with every route.
+- Mobile bottom navigation with Dashboard, Dialer, Wallet, History and More.
+- Light and dark brand themes, persisted in local storage.
+- Arabic and Urdu RTL layouts, plus English, Bengali, Hindi, French, Spanish and Chinese.
 
-   Add `SUPABASE_SERVICE_ROLE_KEY` and `SUPABASE_ANON_KEY` to the Edge Function secret environment if your project does not provide them automatically. The service-role key is **server-only**. `APP_ORIGIN` must be the exact production origin; do not leave wildcard CORS for a public deployment. The three guest-capable intake functions have `verify_jwt=false` and perform explicit validation; add CAPTCHA/rate limiting at the edge before public launch.
-5. The `funplace-media` Storage bucket, public logo reads, and authenticated manager/admin upload policies are included in the applied schema. The Admin website builder supports logo URL or PNG/JPG/WebP upload (2 MB maximum); it falls back to a local data URL only when cloud is not configured.
-6. Verify RLS with an anonymous visitor, normal customer, staff, manager and admin test account. Test order stock races, booking capacity races, coupon limits and cancellations in staging. Payment webhook testing is still pending because no payment provider is configured.
+## Project structure
 
-### What Supabase currently powers
+```text
+.
+├── index.html                     # Application entry point and PWA metadata
+├── styles.css                     # Design tokens, shell, dashboard and responsive base
+├── styles-pages.css               # Page-specific components and responsive rules
+├── chat-pay-manifest.json         # CHAT -Pay PWA manifest using existing icons
+├── js/
+│   ├── app.js                     # Router, shell, state, events and demo interactions
+│   ├── components.js              # Icons, brand, cards, avatars and state components
+│   ├── data.js                    # Realistic demo data and route definitions
+│   ├── i18n.js                    # Expandable eight-language dictionary and RTL helpers
+│   ├── pages.js                   # Landing, authentication and dashboard pages
+│   ├── pages-extra.js             # Dialer, contacts, calls, rates, wallet and money pages
+│   ├── pages-account.js           # Rewards, agent, help, profile and settings pages
+│   ├── page-partials.js           # Shared call, destination, rate and transaction rows
+│   ├── runtime-config.js          # Public opt-in live configuration (no secret keys)
+│   └── live-api.js                # Optional Supabase Auth/wallet and Vercel API adapter
+├── api/                           # Vercel Node functions for Twilio and Stripe
+├── chatpay-backend/               # Separate CHAT -Pay Supabase schema and setup guide
+├── tests/                         # Backend validation and webhook signature tests
+├── .env.example                   # Placeholder environment variable names only
+├── images/chat-pay/               # Existing original logo, icon and brand assets — unchanged
+├── fun-place-legacy.html          # Preserved previous website
+└── FUN_PLACE_README.md            # Preserved previous project documentation
+```
 
-- Auth, customer role gating, profile-based admin checks.
-- Server-loaded catalogue, F&B menu, active coupon list, public website settings and published pages.
-- Transactional order submission (trusted product/menu prices, stock decrement, idempotency, coupon validation/use counts), session booking capacity, unpaid birthday requests and remote order/booking history.
-- Staff status changes and audit entries.
+## Reusable architecture
 
-Admin logo upload is configured. Full media-gallery management, staff invitations/permission editor, newsletter/WhatsApp/SMS/email, and a general block editor for every page are not complete. The customer account form is email/password; phone OTP needs separate Supabase Auth configuration.
+- **Router and shell:** `js/app.js` owns hash routing, responsive navigation, theme/language preferences, modals, toasts and demo state.
+- **Components:** `js/components.js` provides the icon set, brand lockups, avatars, cards, badges and loading/empty/error states.
+- **Page modules:** Public/dashboard, money/calling and account/reward pages are separated by responsibility.
+- **Data adapter:** `js/data.js` is the single place to replace realistic demo records with future API responses.
+- **Translations:** Add a key to the English dictionary in `js/i18n.js`, then add translations to other language dictionaries. Missing keys safely fall back to English.
+- **Local prototype state:** Preferences and demo changes use the `chatpay-frontend-prototype-v1` local-storage key. Clearing site data resets the prototype.
 
-## Payment and launch safety
+## Functional prototype behavior
 
-Online Mada, Visa/Mastercard, Apple Pay and STC Pay are **not connected**. Only cash-on-delivery/venue payment is enabled; no successful card payment is simulated. Before accepting online money, integrate a Saudi-approved acquirer using server-created checkout sessions, signed webhooks and provider sandbox credentials, then verify the merchant account/payment-method approvals. Never store card number/CVV. Add refund workflows only through verified provider APIs/webhooks.
+- Login and registration accept valid demo details and open the dashboard without creating an account.
+- The dialer validates a demo number and opens a call-preview modal; it never dials.
+- Contacts can be searched, added and favorited locally. Empty search results have a dedicated state.
+- Call history and transactions have filters, search and empty states. Transactions can be exported as a frontend-generated CSV.
+- Rate estimates and top-up summaries update in the browser. Top-ups are simulations and never charge a payment method.
+- Daily bonus and simulated ad rewards update local points and transaction records.
+- The Settings **Prototype state lab** demonstrates loading, empty and error states, plus recovery and demo-data restoration.
+- Profile edits and notification preferences are saved locally.
 
-Also complete legal/privacy review, delivery/tax rules, signed invoices, monitoring/backups, rate limiting, malware/image validation, production CSP, SEO metadata/domain sitemap, performance testing and a security review before launch. This repository has not been connected to a live Supabase project or payment gateway because those credentials and merchant approvals were not supplied.
+## Optional live backend integration
 
-## Verification performed here
+`js/live-api.js` is an opt-in adapter. With `window.CHATPAY_CONFIG.live = false` (the default), all existing demo interactions remain unchanged. When live mode is explicitly configured, it uses Supabase Auth, the Vercel API routes and Stripe hosted Checkout.
 
-- JavaScript parsed with Node (`node --check`).
-- Smoke-tested page rendering for home, shop, cart, checkout, admin overview, product manager and booking manager using a DOM harness.
-- Static HTTP server returns the app successfully.
-- Node syntax check passed after the latest frontend edits. Local smoke tests passed for home, shop, cart, checkout, and local-preview admin overview/products/bookings. Cloud migration tables were verified using read-only row counts, and Supabase reports all four Edge Functions ACTIVE. Vercel production deployment and authenticated end-to-end workflows are still pending.
+The server—not the browser—owns destination rates, package prices, wallet authorization, idempotency checks and provider credentials. Stripe card details never pass through CHAT -Pay. See `chatpay-backend/README.md` for the new-project setup and test checklist. The included TwiML response is an outbound test message, not a complete two-way voice/WebRTC calling product.
+
+## Verification
+
+The prototype was checked with JavaScript syntax checks, CSS parsing, DOM rendering of all 19 routes, all eight language/RTL combinations, responsive navigation, form workflows, filters, local wallet/reward updates, and loading/empty/error recovery states.
+
+### Latest Chromium verification (2026-12-27)
+
+- All 19 routes rendered without error panels; all 16 dashboard sidebar links and the public Rates/Login/Register navigation reached their expected routes.
+- Login and registration both opened the demo Dashboard. English, Arabic and Bengali switching passed, and all eight language modes were checked; Arabic and Urdu correctly use RTL.
+- At a 390 × 844 iPhone viewport, every route had no horizontal overflow. The mobile drawer opened and navigated to Wallet.
+- No JavaScript/page errors, console errors or failed requests were recorded. Country flags use ISO country-code badges instead of emoji so they render reliably on devices without flag fonts.
+- Mobile Home keeps Language, Login and Create account controls visible; Arabic wallet artwork is mirrored away from the balance.
+- `npm test` passes nine backend validation, signature, raw-body and mocked API-flow tests. Mocked browser tests also covered live-config rendering, Supabase auth, real-call confirmation and Stripe Checkout redirect without contacting external providers.
+
+Prototype limitations: the default demo calls, messages, payments and rewards are simulations only. Live activation still requires a new CHAT -Pay Supabase project, schema migration, Vercel environment variables and tested Twilio/Stripe callbacks. Some long-form landing/demo copy still falls back to English in non-English modes, and light-surface wordmark variants use deep-green `CHAT` rather than the original white-`CHAT` brief.
