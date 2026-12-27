@@ -41,10 +41,11 @@ test('Vercel build sources exist and only intended API endpoints are functions',
   }
 });
 
-test('SPA fallback excludes API routes', () => {
+test('SPA fallback excludes API routes and function URLs use extensionless paths', () => {
   const rewrite = config.rewrites.find((item) => item.destination === '/index.html');
   assert.ok(rewrite);
   assert.match(rewrite.source, /\(\?!api\//);
+  assert.equal(config.cleanUrls, true);
 });
 
 test('frontend entry point and its required static assets are allowlisted', () => {

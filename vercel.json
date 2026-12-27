@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
   "builds": [
     { "src": "api/health.js", "use": "@vercel/node" },
     { "src": "api/calls/create.js", "use": "@vercel/node" },
