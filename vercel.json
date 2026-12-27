@@ -1,6 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "cleanUrls": true,
   "builds": [
     { "src": "api/health.js", "use": "@vercel/node" },
     { "src": "api/calls/create.js", "use": "@vercel/node" },
@@ -19,6 +18,11 @@
     { "src": "images/chat-pay/*.svg", "use": "@vercel/static" }
   ],
   "rewrites": [
+    { "source": "/api/health", "destination": "/api/health.js" },
+    { "source": "/api/calls/create", "destination": "/api/calls/create.js" },
+    { "source": "/api/calls/twiml", "destination": "/api/calls/twiml.js" },
+    { "source": "/api/payments/create-checkout", "destination": "/api/payments/create-checkout.js" },
+    { "source": "/api/payments/webhook", "destination": "/api/payments/webhook.js" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "headers": [

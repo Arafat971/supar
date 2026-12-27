@@ -41,11 +41,19 @@ test('Vercel build sources exist and only intended API endpoints are functions',
   }
 });
 
-test('SPA fallback excludes API routes and function URLs use extensionless paths', () => {
+test('API rewrites target built functions and SPA fallback excludes API routes', () => {
+  const apiRewrites = config.rewrites.filter((item) => item.source.startsWith('/api/'));
+  assert.deepEqual(apiRewrites.map((item) => item.source).sort(), [
+    '/api/calls/create',
+    '/api/calls/twiml',
+    '/api/health',
+    '/api/payments/create-checkout',
+    '/api/payments/webhook',
+  ]);
+  for (const item of apiRewrites) assert.equal(item.destination, `${item.source}.js`);
   const rewrite = config.rewrites.find((item) => item.destination === '/index.html');
   assert.ok(rewrite);
   assert.match(rewrite.source, /\(\?!api\//);
-  assert.equal(config.cleanUrls, true);
 });
 
 test('frontend entry point and its required static assets are allowlisted', () => {
